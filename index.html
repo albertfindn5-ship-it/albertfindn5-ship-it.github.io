@@ -104,7 +104,7 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
 </section>
 
 <section id="v-basics">
-  <div class="chips" id="bTabs"><button class="sm on" data-bt="cons">辅音</button><button class="sm" data-bt="vow">元音</button><button class="sm" data-bt="tone">声调</button></div>
+  <div class="chips" id="bTabs"><button class="sm on" data-bt="cons">辅音</button><button class="sm" data-bt="vow">元音</button><button class="sm" data-bt="quiz">听力练习</button><button class="sm" data-bt="tone">声调</button></div>
   <div id="b-cons">
     <div class="card" id="lDetail"></div>
     <div class="chips" id="lFilter"></div>
@@ -112,6 +112,17 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
     <p class="small mute">顶部色条：<span class="tag tM">中辅音</span> <span class="tag tH">高辅音</span> <span class="tag tL">低辅音</span>；半透明的是少用或已废弃的字母。</p>
   </div>
   <div id="b-vow" hidden><div class="card"><h2>元音</h2><p class="small mute">◌ 代表辅音的位置。长短不同意思就不同：<span class="th">เข้า</span> kâo 进入 / <span class="th">ข้าว</span> kâao 米饭。</p><table class="t" id="vTable"></table></div></div>
+  <div id="b-quiz" hidden>
+    <div class="chips" id="qModes"></div>
+    <div class="card" style="text-align:center">
+      <p class="small mute" id="qHint" style="margin:0 0 6px"></p>
+      <button class="mic" id="qPlay" style="font-size:15px">再听一遍</button>
+      <div id="qOpts" class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px"></div>
+      <p id="qFb" style="min-height:1.6em;margin:10px 0 4px"></p>
+      <div class="row" style="justify-content:space-between"><span class="small mute" id="qScore"></span><button class="pri" id="qNext">下一题</button></div>
+    </div>
+    <p class="small mute">有「真人」录音的题目播放女同事的声音，其余用标准合成音。</p>
+  </div>
   <div id="b-tone" hidden>
     <div class="card">
       <h2>五个声调</h2>
@@ -124,6 +135,7 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
       <p class="small mute">点下面的音节听，这组都是 kaa，只差声调：</p>
       <div class="tonebtns" id="toneBtns"></div>
       <div class="row" style="margin-top:10px"><button class="ink" id="twister"></button></div>
+      <div id="tTeacher"></div>
     </div>
     <div class="card"><h3>和普通话对照</h3>
       <table class="rules"><tr><th>声调</th><th>大致像</th><th>标记</th></tr><tr><td>中平</td><td>比一声略低的平调</td><td>kaa</td></tr><tr><td>低</td><td>低平、略往下沉</td><td>kàa</td></tr><tr><td>降</td><td>像四声，先略升再落</td><td>kâa</td></tr><tr><td>高</td><td>从中往上扬</td><td>káa</td></tr><tr><td>升</td><td>像三声，先低后升</td><td>kǎa</td></tr></table>
@@ -160,7 +172,8 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
     <div class="live" id="sLive">先听标准音，再点按钮跟着说，说完再点一下</div>
   </div>
   <div class="card" id="sRes" hidden></div>
-  <div class="row" style="justify-content:center"><button id="sPrev">上一句</button><button id="sNext">下一句</button></div>
+  <div class="row" style="justify-content:center"><button id="sPrev">上一句</button><button id="sNext">下一句</button><button class="ink" id="sShadow">连续跟读这一组</button></div>
+  <p class="small mute" style="text-align:center;margin:6px 0 0">连续跟读：自动播放这一组的每一句，播完留出时间让你跟着说一遍，适合走路、通勤时练。</p>
   <p class="small mute" style="margin-top:14px">打分怎么算：<b>发音准确</b>＝手机语音识别听出的内容和原句有多接近（需要联网）；<b>声调</b>＝你的音高曲线和每个音节应有的声调走向对比；<b>节奏</b>＝语速是否自然。识别打分用的是安卓 Chrome 的语音识别，仅供练习参考。</p>
 </section>
 
@@ -254,6 +267,9 @@ let voices=[];const hasTTS='speechSynthesis' in window;
 function loadVoices(){if(!hasTTS)return;voices=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));renderSet()}
 if(hasTTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 let player=null;
+function refFor(text){const a=C&&C.audio&&C.audio[sayText(text)];return a&&a.f0?a:null}
+function humanRef(text){const a=C&&C.audio&&C.audio[sayText(text)];return a&&a.by==='human'&&a.f0?a:null}
+function isHuman(text){const a=C&&C.audio&&C.audio[sayText(text)];if(a&&a.by==='human')return true;if(S.g==='m'&&S.femHuman&&/ครับ|ผม/.test(text)){return[femT(text,false),femT(text,true)].some(t=>{const b=C.audio[sayText(t)];return b&&b.by==='human'})}return REC.has(sayText(text))}
 function audioFor(text){const tries=[text];if(S.g==='m'&&S.femHuman&&/ครับ|ผม/.test(text))tries.push(femT(text,false),femT(text,true));
   let edge=null;for(const t of tries){const k=sayText(t);if(REC.has(k))return{local:k};const a=C&&C.audio&&C.audio[k];if(a){const o={src:a.src||a};if(a.by==='human')return o;if(t===text&&!edge)edge=o}}return edge}
 async function playAudio(src,rate,onend,text){try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(player){player.pause();player=null}
@@ -299,7 +315,28 @@ function renderBasics(){const B=C.basics;lSel=lSel||B.cons[0];
   renderLD();
   $('#vTable').innerHTML='<tr><th>元音</th><th>拼读</th><th>怎么发</th><th></th></tr>'+B.vow.map(v=>`<tr><td class="th" style="font-size:26px">${v[0]}</td><td style="color:var(--acc)">${v[1]}</td><td>${v[3]} · ${v[2]}</td><td><button class="sm" data-say="${v[0]}">听</button></td></tr>`).join('');
   $('#toneBtns').innerHTML=B.tones.map(t=>`<button data-say="${t[0]}"><span class="th">${t[0]}</span><b>${t[2]}</b><span class="small mute">${t[1]} ${t[3]}</span></button>`).join('');
+  const tc=B.tones.map(t=>[t,humanRef(t[0])]).filter(x=>x[1]);
+  $('#tTeacher').innerHTML=tc.length?`<h3 style="margin-top:14px">老师的真实声调</h3><p class="small mute" style="margin-top:0">这是女同事读这五个音节时的音高曲线（每条按她自己的平均音高对齐，看走向）。点图听。</p><div class="tonebtns">${tc.map(([t,a])=>{const v=a.f0,lo=Math.min(...v),hi=Math.max(...v),y=q=>54-(q-(-8))/16*50;return`<button data-say="${t[0]}" style="padding:4px 2px"><svg viewBox="0 0 60 60" style="width:100%;height:54px"><line x1="2" y1="${y(0)}" x2="58" y2="${y(0)}" stroke="var(--line)"/><polyline points="${v.map((q,i)=>`${(2+i/(v.length-1)*56).toFixed(1)},${y(Math.max(-8,Math.min(8,q))).toFixed(1)}`).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/></svg><span class="th">${t[0]}</span><span class="small">${t[2]}</span></button>`}).join('')}</div>`:'';
   const tw=B.twister;$('#twister').dataset.say=tw[0];$('#twister').innerHTML=`绕口令 <span class="th">${tw[0]}</span>`;$('#twister').title=tw[1]+' '+tw[2]}
+/* ---------- 听力练习 ---------- */
+let qMode='tone',qCur=null,qAns=false;const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const QM={tone:'听声调',cons:'听字母',num:'听数字',phr:'听句子'};
+function qPool(){const B=C.basics;
+  if(qMode==='tone')return B.tones.map(t=>({say:t[0],ans:t[0],label:t[0]+' · '+t[2]+'调'}));
+  if(qMode==='cons')return B.cons.filter(c=>!c[7]).map(c=>({say:consSay(c),ans:c[0],label:c[0]}));
+  const P=allPacks();if(qMode==='num')return(P.find(p=>p.title==='数字')||{items:[]}).items.map(x=>({say:x.th,ans:x.zh,label:x.zh}));
+  return P.filter(p=>p.kind!=='slang').flatMap(p=>p.items.map(x=>p.kind==='pattern'?x.ex:x)).filter(x=>x&&!/\.\.\./.test(x.th)).map(x=>{const[t]=pol(x.th,x.r,x.zh,x.who);return{say:t,ans:x.zh,label:x.zh,h:isHuman(t)}})}
+function qNew(){const pool=qPool();if(!pool.length)return;const pref=qMode==='phr'?pool.filter(x=>x.h):pool;const src=pref.length>8?pref:pool;
+  const q=src[Math.floor(Math.random()*src.length)];const n=qMode==='tone'?5:4;const others=shuf(pool.filter(x=>x.ans!==q.ans)).slice(0,n-1);
+  qCur={q,opts:qMode==='tone'?pool:shuf([q,...others])};qAns=false;renderQuiz();speak(q.say)}
+function renderQuiz(){S.qs=S.qs||{};const sc=S.qs[qMode]||{r:0,t:0};
+  $('#qModes').innerHTML=Object.entries(QM).map(([k,v])=>`<button class="sm ${qMode===k?'on':''}" data-qm="${k}">${v}</button>`).join('');
+  $('#qHint').textContent={tone:'听一遍，选出是哪个声调',cons:'听字母名，选出是哪个字母',num:'听数字，选出意思',phr:'听句子，选出中文意思'}[qMode];
+  $('#qOpts').innerHTML=qCur.opts.map((o,i)=>`<button class="${qMode==='phr'||qMode==='num'?'':'th'}" style="font-size:${qMode==='cons'?'30px':'16px'}" data-qo="${i}">${esc(o.label)}</button>`).join('');
+  $('#qFb').textContent='';$('#qScore').textContent=sc.t?`本项答对 ${sc.r}/${sc.t}（${Math.round(sc.r/sc.t*100)}%）`:''}
+function qAnswer(i){if(qAns)return;qAns=true;const o=qCur.opts[i],ok=o.ans===qCur.q.ans;S.qs[qMode]=S.qs[qMode]||{r:0,t:0};S.qs[qMode].t++;if(ok)S.qs[qMode].r++;logDay();save();
+  document.querySelectorAll('#qOpts button').forEach((b,j)=>{const a=qCur.opts[j];if(a.ans===qCur.q.ans)b.style.cssText+=';background:var(--ok);color:#fff;border-color:var(--ok)';else if(j===i)b.style.cssText+=';background:var(--bad);color:#fff;border-color:var(--bad)'});
+  const sc=S.qs[qMode];$('#qFb').innerHTML=ok?'<b style="color:var(--ok)">答对了</b>':`<b style="color:var(--bad)">不对</b>，正确答案：<span class="th">${esc(qCur.q.label)}</span>`;$('#qScore').textContent=`本项答对 ${sc.r}/${sc.t}（${Math.round(sc.r/sc.t*100)}%）`}
 function renderLD(){const c=lSel,inR=!!S.srs['c:'+c[0]];
   $('#lDetail').innerHTML=`<div class="row" style="gap:16px;flex-wrap:nowrap"><div class="th" style="font-size:84px;line-height:1.1;flex:none">${c[0]}</div><div><div class="th" style="font-size:20px">${c[0]}อ ${c[2]}</div><div style="color:var(--acc)">${esc(c[1])}</div><div>${c[3]} <span class="tag t${c[4]}">${CLS[c[4]]}</span></div></div></div>
   <div class="small" style="margin-top:6px">首音 <b>${c[5]}</b>：${HINT[c[5]]||''}；尾音：${c[6]==='—'?'一般不做尾音':'读 <b>-'+c[6]+'</b>'}</div>
@@ -313,7 +350,7 @@ function renderLearn(){const P=allPacks();if(pc>=P.length)pc=0;
   const list=q?P.flatMap((p,pi)=>p.items.map((x,i)=>[p,x,i])).filter(([,x])=>JSON.stringify(x).toLowerCase().includes(q)):P[pc].items.map((x,i)=>[P[pc],x,i]);
   $('#pList').innerHTML=list.length?list.map(([p,x,i])=>{const[t,r]=pol(x.th,x.r,x.zh,x.who),hasEx=!!x.ex;const ex=hasEx?pol(x.ex.th,x.ex.r,x.ex.zh,x.who):null;
     const pid=p.kind==='pattern'?p.id+':'+i:p.id+':'+i,canP=p.kind==='pattern'||!/\.\.\./.test(x.th),b=S.best[pid];
-    return `<div class="it"><div class="t th">${x.who?`<span class="who">${esc(x.who)}</span>`:''}${esc(t)}</div><div class="r">${esc(r)}</div><div>${esc(x.zh)}${b!=null?`<span class="best">最高 ${b} 分</span>`:''}</div>${x.note?`<div class="small mute">${esc(x.note)}</div>`:''}
+    return `<div class="it"><div class="t th">${x.who?`<span class="who">${esc(x.who)}</span>`:''}${esc(t)}${isHuman(t)?'<span class="best" style="color:var(--ok)">真人</span>':''}</div><div class="r">${esc(r)}</div><div>${esc(x.zh)}${b!=null?`<span class="best">最高 ${b} 分</span>`:''}</div>${x.note?`<div class="small mute">${esc(x.note)}</div>`:''}
     ${hasEx?`<div class="ex"><span class="th" style="font-size:19px">${esc(ex[0])}</span><br><span style="color:var(--acc)">${esc(ex[1])}</span><br>${esc(x.ex.zh)}</div>`:''}
     <div class="acts"><button class="sm ink" data-say="${esc(t)}">播放</button><button class="sm" data-slow="${esc(t)}">慢速</button>${hasEx?`<button class="sm" data-say="${esc(ex[0])}">听例句</button>`:''}${canP?`<button class="sm pri" data-practice="${esc(pid)}">跟读打分</button>`:''}</div></div>`}).join(''):'<p class="mute">没有找到。可以把它加进「我的词库」。</p>'}
 
@@ -363,16 +400,22 @@ function dtw(U,E){const n=U.length,m=E.length,D=new Float32Array((n+1)*(m+1)).fi
   for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=Math.abs(U[i-1]-E[j-1]);D[ix(i,j)]=c+Math.min(D[ix(i-1,j)],D[ix(i,j-1)],D[ix(i-1,j-1)])}
   const path=[];let i=n,j=m;while(i>0&&j>0){path.push([i-1,j-1]);const a=D[ix(i-1,j-1)],b=D[ix(i-1,j)],c=D[ix(i,j-1)];if(a<=b&&a<=c){i--;j--}else if(b<c)i--;else j--}
   path.reverse();return{d:D[ix(n,m)]/path.length,path}}
-function toneScore(f0,r){const syl=sylls(r);const vi=f0.map((v,i)=>v?i:-1).filter(i=>i>=0);if(vi.length<10||!syl.length||syl.length>14)return null;
+function toneScore(f0,r,ref){const syl=sylls(r);const vi=f0.map((v,i)=>v?i:-1).filter(i=>i>=0);if(vi.length<10||!syl.length||syl.length>14)return null;
   const span=vi.length*.01,md=median(vi.map(i=>f0[i]));const U0=vi.map(i=>12*Math.log2(f0[i]/md));
   const U=resamp(U0,Math.min(160,Math.max(30,U0.length)));
   let E=[],own=[];syl.forEach((s,k)=>{resamp(TPL[s.t],8).forEach(v=>{E.push(v);own.push(k)})});const em=median(E);E=E.map(v=>v-em);
   const{d,path}=dtw(U,E);const per=syl.map(()=>[]);path.forEach(([ui,ej])=>per[own[ej]].push(U[ui]));
   const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-  const res=syl.map((s,k)=>{const seg=resamp(per[k],5),ms=mean(seg);let best='M',bd=1e9;for(const t in TPL){const T=TPL[t],mt=mean(T);let dd=seg.reduce((a,v,q)=>a+Math.abs((v-ms)-(T[q]-mt)),0)/5;if(syl.length>1)dd+=.4*Math.abs(ms-(mt-em));if(dd<bd){bd=dd;best=t}}return{...s,got:best,ok:best===s.t}});
+  let res=syl.map((s,k)=>{const seg=resamp(per[k],5),ms=mean(seg);let best='M',bd=1e9;for(const t in TPL){const T=TPL[t],mt=mean(T);let dd=seg.reduce((a,v,q)=>a+Math.abs((v-ms)-(T[q]-mt)),0)/5;if(syl.length>1)dd+=.4*Math.abs(ms-(mt-em));if(dd<bd){bd=dd;best=t}}return{...s,got:best,ok:best===s.t}});
   const dS=Math.max(0,Math.min(100,100-(d-.8)*25)),hit=res.filter(x=>x.ok).length/res.length;
   const ps=span/syl.length,rhythm=Math.round(ps<.1?100*Math.pow(ps/.1,2):ps>.5?100*Math.max(0,1-(ps-.5)/.6):100);
-  return{tone:Math.round(.5*dS+.5*hit*100),rhythm,res,U,E}}
+  let R=null,refS=null,rhy=rhythm,hitR=null;if(ref&&ref.f0&&ref.f0.length>5){R=ref.f0;const DR=dtw(U,R),dr=DR.d,ai=!(ref.by==='human'&&!ref.f0src);refS=Math.max(0,Math.min(100,ai?100-(dr-1.1)*18:100-(dr-.8)*22));
+    const N=syl.length,bins=syl.map(()=>({u:[],r:[]}));DR.path.forEach(([ui,ri])=>{const k=Math.min(N-1,Math.floor(ri*N/R.length));bins[k].u.push(U[ui]);bins[k].r.push(R[ri])});
+    const shp=a=>{const d=a[a.length-1]-a[0];return d>1.5?'上扬':d<-1.5?'下降':'平'};
+    res=syl.map((s,k)=>{const b=bins[k];if(!b.u.length)return{...s,ok:true,tch:true};const dd=b.u.reduce((a,v,i)=>a+Math.abs(v-b.r[i]),0)/b.u.length;return{...s,ok:dd<(ai?2.2:1.8),tch:true,mine:shp(b.u),ref:shp(b.r)}});
+    hitR=res.filter(x=>x.ok).length/res.length;
+    if(ref.vd){const q=span/ref.vd;rhy=Math.round(q<.6?100*q/.6:q>1.9?Math.max(0,100-(q-1.9)*120):100)}}
+  return{tone:Math.round(refS!=null?.6*refS+.4*hitR*100:.5*dS+.5*hit*100),rhythm:rhy,res,U,E,R,refS,who:ref&&ref.by==='human'&&!ref.f0src?'老师（真人录音）':'标准音'}}
 /* ---------- 识别相似度 ---------- */
 const normT=s=>String(s||'').replace(/555/g,'ห้าห้าห้า').replace(/[\s.,!?？！'"ๆ\-…]/g,'');
 const strip=s=>s.replace(/ครับ|ค่ะ|คะ|นะ/g,'');
@@ -386,7 +429,7 @@ let sCur=null,myURL='',busy=null,stage=0,partial={};
 function curItem(){return practiceItems().find(x=>x.id===sCur)}
 function renderSpeak(){const a=practiceItems();if(!a.length)return;if(!sCur||!a.find(x=>x.id===sCur))sCur=a[0].id;
   let g='',h='';a.forEach(x=>{if(x.g!==g){h+=(g?'</optgroup>':'')+`<optgroup label="${esc(x.g)}">`;g=x.g}h+=`<option value="${esc(x.id)}" ${x.id===sCur?'selected':''}>${esc(x.z)}${S.best[x.id]!=null?' · '+S.best[x.id]+'分':''}</option>`});
-  $('#sPick').innerHTML=h+'</optgroup>';const x=curItem();$('#sT').textContent=x.t;$('#sR').textContent=x.r||'';$('#sZ').textContent=x.z;$('#sMine').disabled=!myURL}
+  $('#sPick').innerHTML=h+'</optgroup>';const x=curItem();$('#sT').textContent=x.t;$('#sR').textContent=x.r||'';$('#sZ').textContent=x.z+(isHuman(x.t)?' · 标准音：真人录音':'');$('#sMine').disabled=!myURL}
 function effMode(){let m=S.mode;const canASR=!!SR&&navigator.onLine;if(m==='auto')m=S.conc===false?'two':'both';if(!canASR&&m!=='tone'){return'tone'}if(m==='asr'&&!SR)return'tone';return m}
 function runASR(){return new Promise(res=>{const r=new SR();r.lang='th-TH';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;const alts=[];let err='';
   r.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i];if(R.isFinal){for(let k=0;k<R.length;k++)alts.push(R[k].transcript)}else live+=R[0].transcript}$('#sLive').textContent=live||alts[0]||'……'};
@@ -414,7 +457,7 @@ async function micTap(){const b=$('#sMic');if(busy){stopAll();return}
   stage=0;showResult(x,partial);partial={}}
 function showResult(x,P){const parts=[];let asrR=null,tR=null;
   if(P.asr&&!P.asr.err||P.asr&&P.asr.alts.length){asrR=asrScore(x.t,P.asr.alts);parts.push(['发音准确',asrR.score,.5])}
-  if(P.f0&&x.r){tR=toneScore(P.f0,x.r);if(tR){parts.push(['声调',tR.tone,.35]);parts.push(['节奏',tR.rhythm,.15])}}
+  if(P.f0&&x.r){tR=toneScore(P.f0,x.r,refFor(x.t));if(tR){parts.push(['声调',tR.tone,.35]);parts.push(['节奏',tR.rhythm,.15])}}
   const box=$('#sRes');box.hidden=false;
   if(!parts.length){box.innerHTML=`<p>没听清楚，靠近手机再说一次。${!x.r?'（这条没有拼读，无法测声调）':''}</p>`;return}
   const tw=parts.reduce((a,p)=>a+p[2],0),total=Math.round(parts.reduce((a,p)=>a+p[1]*p[2],0)/tw);
@@ -422,7 +465,7 @@ function showResult(x,P){const parts=[];let asrR=null,tR=null;
   const col=total>=85?'var(--ok)':total>=60?'var(--gold)':'var(--bad)',word=total>=85?'很棒':total>=70?'不错':total>=50?'再练练':'多听几遍';
   const C2=2*Math.PI*52;
   let heard='';if(asrR){const H=normT(asrR.text);heard=`<p style="margin:8px 0 0">我听到：<span class="th" style="font-size:19px">${esc(asrR.text||'（没识别出来）')}</span></p><p class="th" style="font-size:20px;margin:4px 0">${words(x.t).map(w=>`<span class="${H.includes(normT(w))?'w-ok':'w-bad'}">${esc(w)}</span>`).join(' ')}</p><p class="small mute" style="margin:0">绿色＝识别到了，红色波浪线＝没识别到，重点练这些</p>`}
-  let tones='';if(tR){tones=`<div class="syl">${tR.res.map(s=>`<span class="${s.ok?'ok':'no'}">${esc(s.s)} ${s.ok?TN[s.t]+' ✓':'应为'+TN[s.t]+'，像'+TN[s.got]}</span>`).join('')}</div><div class="pc">${curve(tR.U,tR.E)}</div><p class="small mute" style="margin:0">灰色虚线＝应有的声调走向，粉色＝你的音高</p>`}
+  let tones='';if(tR){tones=`<div class="syl">${tR.res.map(s=>`<span class="${s.ok?'ok':'no'}">${esc(s.s)} ${s.tch?(s.ok?'一致 ✓':(s.ref===s.mine?'走向对，但高低不同':'标准'+s.ref+'，你'+s.mine)):(s.ok?TN[s.t]+' ✓':'应为'+TN[s.t]+'，像'+TN[s.got])}</span>`).join('')}</div><div class="pc">${curve(tR.U,tR.R||tR.E)}</div><p class="small mute" style="margin:0">${tR.R?`灰色虚线＝${tR.who}的音高，粉色＝你的音高。音高走向相似度 ${Math.round(tR.refS)} 分`:'灰色虚线＝应有的声调走向，粉色＝你的音高'}</p>`}
   box.innerHTML=`<div class="res"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C2*total/100} ${C2}"/></svg><b>${total}<span>${word}</span></b></div>
   <div>${parts.map(p=>`<div class="bar"><span>${p[0]}</span><span class="m"><i style="width:${p[1]}%;background:${p[1]>=85?'var(--ok)':p[1]>=60?'var(--gold)':'var(--bad)'}"></i></span><em>${p[1]}</em></div>`).join('')}${prev!=null?`<div class="small mute">之前最高 ${prev} 分</div>`:''}</div></div>${heard}${tones}
   <div class="row" style="margin-top:10px"><button class="sm" id="rMine">听我的</button><button class="sm ink" id="rStd">听标准</button><button class="sm pri" id="rAgain">再来一次</button></div>`;
@@ -520,7 +563,7 @@ async function fetchContent(manual){try{const r=await fetch('content.json?t='+Da
 /* ---------- 事件 ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.say!==undefined)speak(d.say);else if(d.slow!==undefined)speak(d.slow,.55);else if(d.go)location.hash=d.go;
-  else if(d.bt){['cons','vow','tone'].forEach(k=>$('#b-'+k).hidden=k!==d.bt);document.querySelectorAll('#bTabs button').forEach(x=>x.classList.toggle('on',x===b))}
+  else if(d.bt){if(d.bt==='quiz'&&!qCur)qNew();['cons','vow','tone','quiz'].forEach(k=>$('#b-'+k).hidden=k!==d.bt);document.querySelectorAll('#bTabs button').forEach(x=>x.classList.toggle('on',x===b))}
   else if(d.lf){lf=d.lf;renderBasics()}
   else if(d.l){lSel=C.basics.cons.find(c=>c[0]===d.l);renderLD();speak(consSay(lSel));$('#lDetail').scrollIntoView({behavior:'smooth',block:'nearest'})}
   else if(d.learn){S.srs['c:'+d.learn]=S.srs['c:'+d.learn]||{b:0,d:Date.now()};save();renderLD();toast('已加入闪卡')}
@@ -529,13 +572,21 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.g)grade(+d.g);else if(b.id==='rShow'){$('#rCard').classList.add('show');if($('#rDir').value==='z2t')speak(Q[qi].say);$('#rAct').innerHTML='<div class="grade"><button data-g="0">不会</button><button data-g="1">模糊</button><button class="pri" data-g="2">记住了</button></div>'}
   else if(d.del){S.mine=S.mine.filter(m=>m.id!==d.del);delete S.srs['m:'+d.del];save();renderMine()}
   else if(d.mt){mt=d.mt;renderMe()}
+  else if(d.qm){qMode=d.qm;qNew()}else if(d.qo!==undefined)qAnswer(+d.qo);else if(b.id==='qPlay'){if(qCur)speak(qCur.q.say)}else if(b.id==='qNext')qNew();
   else if(d.rg){recG=+d.rg;renderRec()}else if(d.rrec)recToggle(+d.rrec);else if(d.rplay)playAudio({local:d.rplay},0);else if(d.rdel){idb('del',d.rdel);REC.delete(d.rdel);renderRec()}
   else if(b.id==='rMine')playMine();else if(b.id==='rStd')speak(curItem().t);else if(b.id==='rAgain'){$('#sRes').hidden=true;micTap()}
 });
 $('#rDeck').onchange=buildQueue;$('#rDir').onchange=renderCard;$('#pSearch').oninput=renderLearn;
 $('#sPick').onchange=e=>{sCur=e.target.value;resetSpeak();renderSpeak()};
 $('#sPlay').onclick=()=>speak(curItem().t);$('#sSlow').onclick=()=>speak(curItem().t,.55);$('#sMine').onclick=playMine;
-$('#sMic').onclick=micTap;$('#sNext').onclick=()=>moveSpeak(1);$('#sPrev').onclick=()=>moveSpeak(-1);
+$('#sMic').onclick=micTap;$('#sNext').onclick=()=>moveSpeak(1);
+let shadow=null;
+function shadowStop(){if(shadow){clearTimeout(shadow.t);shadow=null}try{speechSynthesis.cancel()}catch(e){}if(player){player.pause();player=null}$('#sShadow').textContent='连续跟读这一组';$('#sLive').textContent=''}
+function shadowStep(){if(!shadow)return;const a=practiceItems(),cur=a.find(x=>x.id===sCur);if(!cur){shadowStop();return}
+  renderSpeak();$('#sLive').textContent='听……';const t0=Date.now();
+  speak(cur.t,0,()=>{if(!shadow)return;const dur=Math.max(800,Date.now()-t0);$('#sLive').textContent='轮到你，跟着说一遍';
+    shadow.t=setTimeout(()=>{if(!shadow)return;const i=a.findIndex(x=>x.id===sCur),nx=a[i+1];if(!nx||nx.g!==cur.g){shadowStop();toast('这一组跟读完了');return}sCur=nx.id;shadowStep()},dur*1.3+700)})}
+$('#sShadow').onclick=()=>{if(shadow){shadowStop();return}shadow={};$('#sShadow').textContent='停止';$('#sRes').hidden=true;shadowStep()};$('#sPrev').onclick=()=>moveSpeak(-1);
 $('#mForm').onsubmit=e=>{e.preventDefault();if(addMine($('#mT').value,$('#mR').value,$('#mZ').value,$('#mC').value,$('#mN').value)){save();['#mT','#mR','#mZ','#mN'].forEach(s=>$(s).value='');renderMine();toast('已加入词库')}else toast('请填泰语和中文，且不要重复')};
 $('#mTry').onclick=()=>{const t=$('#mT').value.trim();if(t)speak(t)};
 $('#mBulkGo').onclick=()=>{let n=0;$('#mBulk').value.split('\n').forEach(l=>{const p=l.split(/\s*[|\t]\s*/);if(p.length>=2&&addMine(p[0],p.length>=3?p[1]:'',p.length>=3?p[2]:p[1],p[3]||''))n++});if(n){save();$('#mBulk').value='';renderMine()}toast(n?'导入了 '+n+' 个':'没有可导入的新词')};
