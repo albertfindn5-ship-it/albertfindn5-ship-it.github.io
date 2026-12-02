@@ -188,7 +188,12 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
       <label for="bNew">每天新卡数量</label><input id="bNew" type="number" min="0" max="50">
     </div>
   </div>
-  <div id="m-upd" hidden><div class="card"><h3>内容更新</h3><p id="uInfo"></p><button class="pri" id="uBtn">检查更新</button><p id="uMsg" class="small"></p>
+  <div id="m-upd" hidden><div class="card"><h3>我的表格词库</h3>
+    <p class="small mute">在 Google 表格里记生词，App 自动同步进「我的词库」，进闪卡、能跟读打分。表格第一行写表头：<b>泰语 | 拼读 | 中文 | 分类 | 备注</b>，从第二行起一行一个词。拼读带声调符号（如 sà-wàt-dii）才能测声调。</p>
+    <label for="shUrl">表格链接</label><input id="shUrl" placeholder="粘贴 Google 表格的分享链接" inputmode="url">
+    <p class="small mute">表格要先设成「知道链接的任何人都可查看」（分享 → 一般访问权限）。</p>
+    <div class="row"><button class="pri" id="shGo">保存并同步</button><button id="shOff">取消同步</button></div><p id="shMsg" class="small"></p></div>
+  <div class="card"><h3>内容更新</h3><p id="uInfo"></p><button class="pri" id="uBtn">检查更新</button><p id="uMsg" class="small"></p>
     <p class="small mute">新的流行语、句子和对话会定期加进内容包。有网时打开 App 会自动检查，更新后离线也能用。</p></div></div>
   <div id="m-bak" hidden><div class="card"><h3>备份进度和词库</h3><p class="small mute">进度存在这台手机的浏览器里。清除浏览器数据前先导出备份。</p>
     <div class="row"><button class="ink" id="bExport">导出备份文件</button><button id="bCopy">复制备份文本</button></div>
@@ -216,7 +221,7 @@ const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearT
 /* ---------- 状态 ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const KEY='thai-pwa-v1',CKEY='thai-pwa-content';
-const def=()=>({srs:{},mine:[],log:{},nt:{d:'',n:0},g:'m',rate:.85,voice:'',newPer:10,mode:'auto',conc:null,best:{}});
+const def=()=>({srs:{},mine:[],log:{},nt:{d:'',n:0},g:'m',rate:.85,voice:'',newPer:10,mode:'auto',conc:null,best:{},sheet:'',sheetAt:0});
 let S=def();try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(def(),o)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const logDay=()=>{const d=today();S.log[d]=(S.log[d]||0)+1};
@@ -410,10 +415,29 @@ function resetSpeak(){if(myURL)URL.revokeObjectURL(myURL);myURL='';stage=0;parti
 /* ---------- 我的 ---------- */
 let mt='words';
 function renderMe(){['words','set','upd','bak'].forEach(k=>$('#m-'+k).hidden=k!==mt);document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mt===mt));
-  if(mt==='words')renderMine();if(mt==='set')renderSet();if(mt==='upd')$('#uInfo').textContent=`当前内容：第 ${C.version} 版（${C.updated}），${allPacks().length} 个单元、${allPacks().reduce((a,p)=>a+p.items.length,0)} 条。`}
+  if(mt==='words')renderMine();if(mt==='set')renderSet();if(mt==='upd'){$('#shUrl').value=S.sheet||'';if(S.sheetAt&&!$('#shMsg').textContent)$('#shMsg').textContent='上次同步：'+new Date(S.sheetAt).toLocaleString('zh-CN')}if(mt==='upd')$('#uInfo').textContent=`当前内容：第 ${C.version} 版（${C.updated}），${allPacks().length} 个单元、${allPacks().reduce((a,p)=>a+p.items.length,0)} 条。`}
 function renderMine(){const q=$('#mSearch').value.trim().toLowerCase(),l=S.mine.filter(m=>!q||JSON.stringify(m).toLowerCase().includes(q)).slice().reverse();$('#mCount').textContent=S.mine.length;
-  $('#mList').innerHTML=l.length?l.map(m=>`<div class="it"><span class="th" style="font-size:22px">${esc(m.t)}</span> <span style="color:var(--acc)">${esc(m.r)}</span><div>${esc(m.z)}${m.c?` <span class="small mute">· ${esc(m.c)}</span>`:''}</div>${m.n?`<div class="small mute">${esc(m.n)}</div>`:''}
-  <div class="acts"><button class="sm ink" data-say="${esc(m.t)}">播放</button><button class="sm pri" data-practice="m:${esc(m.id)}">跟读打分</button><button class="sm" data-del="${esc(m.id)}">删除</button></div></div>`).join(''):'<p class="mute">还没有收集。看到招牌、菜单、同事说的新词就加进来，会自动进入闪卡。</p>'}
+  $('#mList').innerHTML=l.length?l.map(m=>`<div class="it"><span class="th" style="font-size:22px">${esc(m.t)}</span> <span style="color:var(--acc)">${esc(m.r)}</span><div>${esc(m.z)}${m.c?` <span class="small mute">· ${esc(m.c)}</span>`:''}${m.src==='sheet'?'<span class="best">表格</span>':''}</div>${m.n?`<div class="small mute">${esc(m.n)}</div>`:''}
+  <div class="acts"><button class="sm ink" data-say="${esc(m.t)}">播放</button><button class="sm pri" data-practice="m:${esc(m.id)}">跟读打分</button>${m.src==='sheet'?'':`<button class="sm" data-del="${esc(m.id)}">删除</button>`}</div></div>`).join(''):'<p class="mute">还没有收集。看到招牌、菜单、同事说的新词就加进来，会自动进入闪卡。</p>'}
+function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function sheetCSV(u){u=u.trim();let m=u.match(/\/spreadsheets\/d\/e\/([\w-]+)/);if(m)return`https://docs.google.com/spreadsheets/d/e/${m[1]}/pub?output=csv`;
+  m=u.match(/\/spreadsheets\/d\/([\w-]+)/);if(m){const g=(u.match(/[#&?]gid=(\d+)/)||[])[1];return`https://docs.google.com/spreadsheets/d/${m[1]}/gviz/tq?tqx=out:csv${g?'&gid='+g:''}`}
+  return /^https:\/\//.test(u)?u:''}
+const hid=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))|0;return's'+(h>>>0).toString(36)};
+async function syncSheet(manual){if(!S.sheet)return;const url=sheetCSV(S.sheet);const msg=t=>{const e=$('#shMsg');if(e)e.textContent=t};
+  if(!url){msg('链接格式不对，请粘贴 Google 表格的链接');return}if(manual)msg('同步中……');
+  try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const txt=await r.text();if(/^\s*<(!doctype|html)/i.test(txt))throw new Error('notpublic');
+    let rows=parseCSV(txt);if(rows.length&&/泰语|thai/i.test(rows[0][0]||''))rows=rows.slice(1);
+    const seen=new Set(),items=[];rows.forEach(c=>{const t=(c[0]||'').trim(),z=(c[2]||'').trim();if(!t||!z||seen.has(t))return;seen.add(t);
+      items.push({id:hid(t),t,r:(c[1]||'').trim(),z,c:(c[3]||'').trim(),n:(c[4]||'').trim(),src:'sheet'})});
+    const before=new Set(S.mine.filter(m=>m.src==='sheet').map(m=>m.t));const manualT=new Set(S.mine.filter(m=>m.src!=='sheet').map(m=>m.t));
+    S.mine=S.mine.filter(m=>m.src!=='sheet').concat(items.filter(x=>!manualT.has(x.t)));S.sheetAt=Date.now();save();
+    const added=items.filter(x=>!before.has(x.t)).length;msg(`已同步 ${items.length} 个词${added?'，新增 '+added+' 个':''}（${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}）`);
+    if(added&&!manual)toast('表格词库新增 '+added+' 个词');if(mt==='words'&&location.hash==='#me')renderMine()
+  }catch(e){msg(String(e.message)==='notpublic'?'读不到表格：请把表格分享设成「知道链接的任何人都可查看」':'同步失败：'+(navigator.onLine?'检查链接和分享权限':'没有网络'))}}
 function addMine(t,r,z,c,n){t=(t||'').trim();z=(z||'').trim();if(!t||!z||S.mine.some(m=>m.t===t))return false;S.mine.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,r:(r||'').trim(),z,c:(c||'').trim(),n:(n||'').trim()});return true}
 function renderSet(){const s=$('#bVoice');if(!s)return;
   s.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?'selected':''}>${esc(v.name)}</option>`).join(''):'<option>系统默认（未列出泰语语音）</option>';
@@ -471,7 +495,10 @@ $('#iBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferre
 const net=()=>$('#net').textContent=navigator.onLine?'':'离线';addEventListener('online',net);addEventListener('offline',net);net();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-route();fetchContent(false);
+$('#shGo').onclick=()=>{S.sheet=$('#shUrl').value.trim();save();syncSheet(true)};
+$('#shOff').onclick=()=>{S.sheet='';S.mine=S.mine.filter(m=>m.src!=='sheet');save();$('#shUrl').value='';$('#shMsg').textContent='已取消同步，表格里的词已从词库移除'};
+addEventListener('online',()=>{fetchContent(false);syncSheet(false)});
+route();fetchContent(false);if(S.sheet&&navigator.onLine&&Date.now()-S.sheetAt>6e5)syncSheet(false);
 }
 </script>
 </body>
