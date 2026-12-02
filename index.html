@@ -563,7 +563,9 @@ $('#recClear').onclick=function(){if(this.dataset.c){idb('clear');REC.clear();de
 $('#shGo').onclick=()=>{S.sheet=$('#shUrl').value.trim();save();syncSheet(true)};
 $('#shOff').onclick=()=>{S.sheet='';S.mine=S.mine.filter(m=>m.src!=='sheet');save();$('#shUrl').value='';$('#shMsg').textContent='已取消同步，表格里的词已从词库移除'};
 addEventListener('online',()=>{fetchContent(false);syncSheet(false)});
-route();fetchContent(false);if(S.sheet&&navigator.onLine&&Date.now()-S.sheetAt>6e5)syncSheet(false);
+async function cacheAudio(){if(!('caches' in window)||!navigator.onLine||!C||!C.audio)return;try{const c=await caches.open('thai-audio');
+  const srcs=[...new Set(Object.values(C.audio).map(a=>a.src||a))];for(const s of srcs){if(!navigator.onLine)return;if(!(await c.match(s)))await c.add(s).catch(()=>{})}}catch(e){}}
+route();fetchContent(false).then(()=>setTimeout(cacheAudio,3000));if(S.sheet&&navigator.onLine&&Date.now()-S.sheetAt>6e5)syncSheet(false);
 }
 </script>
 </body>
