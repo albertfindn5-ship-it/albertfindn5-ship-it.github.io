@@ -659,7 +659,8 @@ $('#bReset').onclick=function(){if(this.dataset.c){S.srs={};S.log={};S.best={};S
 let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#iBtn').hidden=false});
 $('#iBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#iBtn').hidden=true};
 const net=()=>$('#net').textContent=navigator.onLine?'':'离线';addEventListener('online',net);addEventListener('offline',net);net();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  let reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}
 
 $('#recExport').onclick=recExport;$('#recF').onchange=e=>{S.recF=e.target.value;save();renderRec()};
 $('#recClear').onclick=function(){if(this.dataset.c){idb('clear');REC.clear();delete this.dataset.c;this.textContent='清除录音';renderRec()}else{this.dataset.c=1;this.textContent='再点一次确认清除'}};
