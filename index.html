@@ -165,7 +165,7 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
 </section>
 
 <section id="v-me">
-  <div class="chips" id="mTabs"><button class="sm on" data-mt="words">我的词库</button><button class="sm" data-mt="set">设置</button><button class="sm" data-mt="upd">内容更新</button><button class="sm" data-mt="bak">备份</button></div>
+  <div class="chips" id="mTabs"><button class="sm on" data-mt="words">我的词库</button><button class="sm" data-mt="rec">录真人音</button><button class="sm" data-mt="set">设置</button><button class="sm" data-mt="upd">内容更新</button><button class="sm" data-mt="bak">备份</button></div>
   <div id="m-words">
     <div class="card"><h3>添加一个词或句子</h3>
       <form id="mForm"><label for="mT" style="margin-top:0">泰语</label><input id="mT" class="th" required style="font-size:20px">
@@ -195,6 +195,16 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
     <div class="row"><button class="pri" id="shGo">保存并同步</button><button id="shOff">取消同步</button></div><p id="shMsg" class="small"></p></div>
   <div class="card"><h3>内容更新</h3><p id="uInfo"></p><button class="pri" id="uBtn">检查更新</button><p id="uMsg" class="small"></p>
     <p class="small mute">新的流行语、句子和对话会定期加进内容包。有网时打开 App 会自动检查，更新后离线也能用。</p></div></div>
+  <div id="m-rec" hidden>
+    <div class="card"><h3>请泰国人录标准音</h3>
+      <p class="small">把手机交给泰国同事或朋友，逐条点「录」，读一遍再点「停」。录好的声音马上会成为这台手机上的标准音，然后点「导出全部录音」发给 Claude，就能放进 App，所有设备都能用。</p>
+      <p class="note">给录音的人：请用自然语速、平常说话的语气，每条只读一遍。句尾按男生说法读 <span class="th">ครับ</span>。周围安静一点，手机离嘴 20 厘米左右。<br><span class="th">กรุณาอ่านด้วยความเร็วปกติ ครั้งละหนึ่งรอบ ลงท้ายด้วย "ครับ" ตามที่เขียนไว้ ขอบคุณครับ</span></p>
+      <div class="meter" style="margin:10px 0"><i id="recBar" style="width:0"></i></div>
+      <div class="row" style="justify-content:space-between"><span id="recProg" class="small"></span><span class="row"><button class="sm ink" id="recExport">导出全部录音</button><button class="sm" id="recClear">清除录音</button></span></div>
+    </div>
+    <div class="chips" id="recG"></div>
+    <div class="card" id="recList"></div>
+  </div>
   <div id="m-bak" hidden><div class="card"><h3>备份进度和词库</h3><p class="small mute">进度存在这台手机的浏览器里。清除浏览器数据前先导出备份。</p>
     <div class="row"><button class="ink" id="bExport">导出备份文件</button><button id="bCopy">复制备份文本</button></div>
     <label for="bImport">从备份文件恢复</label><input type="file" id="bImport" accept=".json,application/json">
@@ -240,7 +250,14 @@ function pol(t,r,z,who){if(S.g!=='f'||(who&&who!=='我'))return[t,r];const q=/[�
 let voices=[];const hasTTS='speechSynthesis' in window;
 function loadVoices(){if(!hasTTS)return;voices=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));renderSet()}
 if(hasTTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-function speak(text,rate,onend){
+let player=null;
+function audioFor(text){const k=sayText(text);if(REC.has(k))return{local:k};const a=C&&C.audio&&C.audio[k];return a?{src:a.src||a}:null}
+async function playAudio(src,rate,onend,text){try{speechSynthesis&&speechSynthesis.cancel()}catch(e){}if(player){player.pause();player=null}
+  let url=src.src;if(src.local){const b=await idb('get',src.local);if(!b){speakTTS(src.local,rate,onend);return}url=URL.createObjectURL(b.blob)}
+  const a=new Audio(url);player=a;a.preservesPitch=true;a.playbackRate=rate&&rate<.8?.7:1;a.onended=()=>{onend&&onend();if(src.local)URL.revokeObjectURL(url)};
+  a.play().catch(()=>{player=null;speakTTS(text||src.local||'',rate,onend)})}
+function speak(text,rate,onend){const s=audioFor(text);if(s){playAudio(s,rate,onend,text);return}speakTTS(text,rate,onend)}
+function speakTTS(text,rate,onend){if(player){player.pause();player=null}
   if(!hasTTS){toast('浏览器不支持朗读');onend&&onend();return}
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayText(text));u.lang='th-TH';
     const v=voices.find(v=>v.voiceURI===S.voice)||voices[0];if(v)u.voice=v;u.rate=rate||S.rate;
@@ -414,11 +431,49 @@ function resetSpeak(){if(myURL)URL.revokeObjectURL(myURL);myURL='';stage=0;parti
 
 /* ---------- 我的 ---------- */
 let mt='words';
-function renderMe(){['words','set','upd','bak'].forEach(k=>$('#m-'+k).hidden=k!==mt);document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mt===mt));
-  if(mt==='words')renderMine();if(mt==='set')renderSet();if(mt==='upd'){$('#shUrl').value=S.sheet||'';if(S.sheetAt&&!$('#shMsg').textContent)$('#shMsg').textContent='上次同步：'+new Date(S.sheetAt).toLocaleString('zh-CN')}if(mt==='upd')$('#uInfo').textContent=`当前内容：第 ${C.version} 版（${C.updated}），${allPacks().length} 个单元、${allPacks().reduce((a,p)=>a+p.items.length,0)} 条。`}
+function renderMe(){['words','rec','set','upd','bak'].forEach(k=>$('#m-'+k).hidden=k!==mt);document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mt===mt));
+  if(mt==='words')renderMine();if(mt==='rec')renderRec();if(mt==='set')renderSet();if(mt==='upd'){$('#shUrl').value=S.sheet||'';if(S.sheetAt&&!$('#shMsg').textContent)$('#shMsg').textContent='上次同步：'+new Date(S.sheetAt).toLocaleString('zh-CN')}if(mt==='upd')$('#uInfo').textContent=`当前内容：第 ${C.version} 版（${C.updated}），${allPacks().length} 个单元、${allPacks().reduce((a,p)=>a+p.items.length,0)} 条。`}
 function renderMine(){const q=$('#mSearch').value.trim().toLowerCase(),l=S.mine.filter(m=>!q||JSON.stringify(m).toLowerCase().includes(q)).slice().reverse();$('#mCount').textContent=S.mine.length;
   $('#mList').innerHTML=l.length?l.map(m=>`<div class="it"><span class="th" style="font-size:22px">${esc(m.t)}</span> <span style="color:var(--acc)">${esc(m.r)}</span><div>${esc(m.z)}${m.c?` <span class="small mute">· ${esc(m.c)}</span>`:''}${m.src==='sheet'?'<span class="best">表格</span>':''}</div>${m.n?`<div class="small mute">${esc(m.n)}</div>`:''}
   <div class="acts"><button class="sm ink" data-say="${esc(m.t)}">播放</button><button class="sm pri" data-practice="m:${esc(m.id)}">跟读打分</button>${m.src==='sheet'?'':`<button class="sm" data-del="${esc(m.id)}">删除</button>`}</div></div>`).join(''):'<p class="mute">还没有收集。看到招牌、菜单、同事说的新词就加进来，会自动进入闪卡。</p>'}
+/* ---------- 真人录音（存在本机 IndexedDB） ---------- */
+const REC=new Set();
+function idb(op,key,val){return new Promise(res=>{try{const o=indexedDB.open('thai-rec',1);o.onupgradeneeded=()=>o.result.createObjectStore('r');
+  o.onsuccess=()=>{const tx=o.result.transaction('r',op==='get'||op==='keys'?'readonly':'readwrite'),st=tx.objectStore('r');
+    const q=op==='get'?st.get(key):op==='keys'?st.getAllKeys():op==='put'?st.put(val,key):op==='del'?st.delete(key):st.clear();q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)};o.onerror=()=>res(null)}catch(e){res(null)}})}
+idb('keys').then(ks=>{(ks||[]).forEach(k=>REC.add(k))});
+let recG=0,recCur=null;
+function recItems(){return(C&&C.recordList)||[]}
+function renderRec(){const L=recItems();if(!L.length){$('#recList').innerHTML='<p class="mute">内容包里还没有录音清单，先去「内容更新」检查更新。</p>';return}
+  const all=L.flatMap(g=>g.items),done=all.filter(x=>REC.has(sayText(x.th))).length;
+  $('#recProg').textContent=`已录 ${done} / ${all.length} 条`;$('#recBar').style.width=(done/all.length*100)+'%';
+  $('#recG').innerHTML=L.map((g,i)=>{const d=g.items.filter(x=>REC.has(sayText(x.th))).length;return`<button class="sm ${recG===i?'on':''}" data-rg="${i}">${esc(g.g)} ${d}/${g.items.length}</button>`}).join('');
+  $('#recList').innerHTML=L[recG].items.map((x,i)=>{const k=sayText(x.th),has=REC.has(k),on=recCur&&recCur.k===k;
+    return`<div class="it"><div class="t th">${esc(x.th)}${has?' <span class="best" style="color:var(--ok)">已录</span>':''}</div><div class="r">${esc(x.r)}</div><div class="small">${esc(x.zh)}</div>
+    <div class="acts"><button class="sm ${on?'':'pri'}" data-rrec="${i}">${on?'停':'录'}</button>${has?`<button class="sm ink" data-rplay="${esc(k)}">听录音</button><button class="sm" data-rdel="${esc(k)}">删除</button>`:''}</div></div>`}).join('')}
+async function recToggle(i){if(recCur){try{recCur.rec.stop()}catch(e){}return}
+  const x=recItems()[recG].items[i],k=sayText(x.th);
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});const rec=new MediaRecorder(st),ch=[];
+    rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(recCur&&recCur.t);recCur=null;const blob=new Blob(ch,{type:rec.mimeType||'audio/webm'});
+      if(blob.size>500){await idb('put',k,{blob,type:blob.type,th:x.th,at:Date.now()});REC.add(k)}renderRec()};
+    recCur={k,rec,t:setTimeout(()=>{try{rec.stop()}catch(e){}},15000)};rec.start();renderRec()
+  }catch(e){toast('无法使用麦克风：请在浏览器里允许麦克风')}}
+// 不压缩的 zip 打包，离线也能导出
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function makeZip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f.name),d=f.data,c=crc32(d),h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(8,0,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    parts.push(h,nm,d);const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+    cen.push(e,nm);off+=30+nm.length+d.length});
+  const size=cen.reduce((a,x)=>a+(x.byteLength||x.length),0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,size,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cen,end],{type:'application/zip'})}
+async function recExport(){const ks=[...REC];if(!ks.length){toast('还没有录音');return}const files=[],man=[];
+  for(let i=0;i<ks.length;i++){const r=await idb('get',ks[i]);if(!r)continue;const ext=(r.type||'').includes('mp4')?'m4a':(r.type||'').includes('ogg')?'ogg':'webm',name=`rec/${String(i+1).padStart(3,'0')}.${ext}`;
+    files.push({name,data:new Uint8Array(await r.blob.arrayBuffer())});man.push({file:name,key:ks[i],th:r.th||ks[i],at:r.at})}
+  files.unshift({name:'manifest.json',data:new TextEncoder().encode(JSON.stringify(man,null,1))});
+  const a=document.createElement('a');a.href=URL.createObjectURL(makeZip(files));a.download='泰语真人录音-'+today()+'.zip';document.body.appendChild(a);a.click();a.remove();toast('已导出 '+man.length+' 条，发给 Claude 即可')}
 function parseCSV(t){const rows=[];let row=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
     if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
     else if(c==='"')q=true;else if(c===','){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
@@ -468,6 +523,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   else if(d.g)grade(+d.g);else if(b.id==='rShow'){$('#rCard').classList.add('show');if($('#rDir').value==='z2t')speak(Q[qi].say);$('#rAct').innerHTML='<div class="grade"><button data-g="0">不会</button><button data-g="1">模糊</button><button class="pri" data-g="2">记住了</button></div>'}
   else if(d.del){S.mine=S.mine.filter(m=>m.id!==d.del);delete S.srs['m:'+d.del];save();renderMine()}
   else if(d.mt){mt=d.mt;renderMe()}
+  else if(d.rg){recG=+d.rg;renderRec()}else if(d.rrec)recToggle(+d.rrec);else if(d.rplay)playAudio({local:d.rplay},0);else if(d.rdel){idb('del',d.rdel);REC.delete(d.rdel);renderRec()}
   else if(b.id==='rMine')playMine();else if(b.id==='rStd')speak(curItem().t);else if(b.id==='rAgain'){$('#sRes').hidden=true;micTap()}
 });
 $('#rDeck').onchange=buildQueue;$('#rDir').onchange=renderCard;$('#pSearch').oninput=renderLearn;
@@ -495,6 +551,8 @@ $('#iBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferre
 const net=()=>$('#net').textContent=navigator.onLine?'':'离线';addEventListener('online',net);addEventListener('offline',net);net();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+$('#recExport').onclick=recExport;
+$('#recClear').onclick=function(){if(this.dataset.c){idb('clear');REC.clear();delete this.dataset.c;this.textContent='清除录音';renderRec()}else{this.dataset.c=1;this.textContent='再点一次确认清除'}};
 $('#shGo').onclick=()=>{S.sheet=$('#shUrl').value.trim();save();syncSheet(true)};
 $('#shOff').onclick=()=>{S.sheet='';S.mine=S.mine.filter(m=>m.src!=='sheet');save();$('#shUrl').value='';$('#shMsg').textContent='已取消同步，表格里的词已从词库移除'};
 addEventListener('online',()=>{fetchContent(false);syncSheet(false)});
