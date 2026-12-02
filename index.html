@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#2a2c6b">
+<meta name="theme-color" content="#fff6ea">
 <title>泰语学习</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
@@ -77,17 +77,51 @@ table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,ta
 .toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1b29;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
 .toast.on{opacity:1}
 .diag li{margin:3px 0}
+/* ===== ช้างน้อย 主题：奶油底、毛绒缝线卡片、圆胖按钮 ===== */
+:root{--bg:light-dark(#fff6ea,#231d1a);--card:light-dark(#fffdf8,#2e2622);--ink:light-dark(#4a3b36,#f5ece4);--mute:light-dark(#9a8780,#c4b3a8);
+--line:light-dark(#f0e0cc,#4a3d36);--band:#5b7db8;--acc:#ff7b8a;--gold:#ffc24b;--ok:#4fb383;--bad:#ee6b76;--soft:light-dark(#fdeee6,#3a2f2a);
+--sky:light-dark(#dcebff,#2b3550);--ele:#b9c6e4;--ele2:#a3b2d6;--ear:#f6b5c6;--stitch:light-dark(#e9cfb4,#5a4a40)}
+body{font-family:"Mali",system-ui,-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+h1,h2,h3{letter-spacing:.01em}
+header{background:var(--bg);color:var(--ink);border-bottom:2px dashed var(--stitch)}
+header b{font-size:18px}#hMas svg{width:38px;height:38px;display:block}
+.card{border:none;border-radius:26px;box-shadow:0 6px 0 var(--line),0 10px 24px rgba(120,80,50,.08);position:relative}
+.card::after{content:"";position:absolute;inset:7px;border:2px dashed var(--stitch);border-radius:20px;pointer-events:none;opacity:.7}
+button{border-radius:999px;border:2px solid var(--line);box-shadow:0 3px 0 var(--line);font-weight:600}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.pri{box-shadow:0 4px 0 #d9566a}button.ink{box-shadow:0 4px 0 #3f5f98}
+button.sm{border-radius:999px}
+input,select,textarea{border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 3px 0 #d9566a}
+.hero{background:var(--sky);color:var(--ink);border-radius:30px;box-shadow:0 6px 0 light-dark(#bcd4f5,#1e2740)}
+.hero h1{color:var(--ink)}
+.stat{background:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.18));border-radius:20px}
+.stat b{color:var(--band)}
+.bigcard{border-radius:26px;box-shadow:0 6px 0 light-dark(#bcd4f5,#1e2740);background:light-dark(#fffdf8,#fffdf8)}
+.greet{display:flex;align-items:flex-end;gap:10px;margin-bottom:10px}
+.greet svg{width:96px;height:96px;flex:none}
+.bubble{background:var(--card);border-radius:20px 20px 20px 6px;padding:10px 14px;font-size:15px;box-shadow:0 3px 0 light-dark(#bcd4f5,#1e2740);position:relative;margin-bottom:24px}
+nav.bot{background:var(--card);border-top:2px dashed var(--stitch)}
+nav.bot a.on{color:var(--acc)}nav.bot a.on svg{background:light-dark(#ffe1e5,#4a2c31);border-radius:12px;padding:3px;width:30px;height:28px}
+.lt{border-radius:20px;border:2px solid var(--line);border-top:6px solid var(--cl);box-shadow:0 3px 0 var(--line)}
+.it .ex{border-radius:16px}.note{border-radius:18px}
+.mic{box-shadow:0 6px 0 #d9566a}
+.masrow{display:flex;align-items:center;gap:10px;margin-bottom:8px}.masrow svg{flex:none}
+.masrow .say{background:var(--soft);border-radius:18px;padding:8px 12px;font-size:15px}
+@media(prefers-reduced-motion:no-preference){.bob{animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
-<header><b>泰语学习 · <span class="th">เรียนภาษาไทย</span></b><span class="st" id="net"></span></header>
+<header><span id="hMas"></span><b>泰语学习 · <span class="th">เรียนภาษาไทย</span></b><span class="st" id="net"></span></header>
 <main>
 <section id="v-home">
   <div class="hero">
     <div>
+      <div class="greet"><span id="homeMas" class="bob"></span><div class="bubble" id="homeSay"></div></div>
       <h1>每天 15 分钟，从字母到开口说</h1>
       <div class="stats"><div class="stat"><b id="sDue">0</b><span>待复习</span></div><div class="stat"><b id="sLearn">0</b><span>已学卡片</span></div><div class="stat"><b id="sStreak">0</b><span>连续天数</span></div></div>
-      <div class="row" style="margin-top:12px"><button class="pri" data-go="review">开始复习</button><button data-go="speak" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">跟读打分</button></div>
+      <div class="row" style="margin-top:12px"><button class="pri" data-go="review">开始复习</button><button data-go="speak">跟读打分</button></div>
     </div>
     <div class="bigcard" id="dayCard"></div>
   </div>
@@ -303,7 +337,25 @@ function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);
 
 /* ---------- 首页 ---------- */
-function renderHome(){const now=Date.now();$('#sDue').textContent=Object.values(S.srs).filter(s=>s.d<=now).length;$('#sLearn').textContent=Object.keys(S.srs).length;$('#sStreak').textContent=streak();
+/* ช้างน้อย：原创小象吉祥物，mood = normal | happy | sad */
+function mascot(mood='normal',size=96){const B='var(--ele)',B2='var(--ele2)',E='var(--ear)',K='#4a3b36';
+  const eyes=mood==='happy'?`<path d="M43 52q5-6 10 0M67 52q5-6 10 0" stroke="${K}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:mood==='sad'?`<path d="M43 48l9-3M77 48l-9-3" stroke="${K}" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="56" r="3" fill="${K}"/><circle cx="72" cy="56" r="3" fill="${K}"/>`:`<circle cx="48" cy="52" r="4.2" fill="${K}"/><circle cx="72" cy="52" r="4.2" fill="${K}"/><circle cx="49.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="73.5" cy="50.5" r="1.4" fill="#fff"/>`;
+  const trunk=mood==='happy'?'M60 66C62 54 76 44 86 48':mood==='sad'?'M60 66C60 82 58 92 52 96':'M60 66C60 80 54 88 46 87';
+  const mouth=mood==='sad'?`<path d="M55 79q5-3 10 0" stroke="${K}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`:`<path d="M53 75q7 6 14 0" stroke="${K}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+  const spark=mood==='happy'?`<g fill="var(--gold)"><path d="M98 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M16 30l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z"/></g>`:'';
+  return`<svg viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="小象 ช้างน้อย">${spark}
+  <ellipse cx="60" cy="112" rx="30" ry="4" fill="rgba(74,59,54,.12)"/>
+  <ellipse cx="60" cy="90" rx="30" ry="20" fill="${B2}"/><ellipse cx="45" cy="106" rx="9" ry="6" fill="${B2}"/><ellipse cx="75" cy="106" rx="9" ry="6" fill="${B2}"/>
+  <ellipse cx="27" cy="52" rx="20" ry="23" fill="${B}"/><ellipse cx="27" cy="53" rx="12.5" ry="15" fill="${E}"/>
+  <ellipse cx="93" cy="52" rx="20" ry="23" fill="${B}"/><ellipse cx="93" cy="53" rx="12.5" ry="15" fill="${E}"/>
+  <circle cx="60" cy="56" r="29" fill="${B}"/>
+  <path d="${trunk}" stroke="${B}" stroke-width="13" fill="none" stroke-linecap="round"/>
+  <path d="${trunk}" stroke="${B2}" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="1.5 6" opacity=".6"/>
+  ${eyes}<ellipse cx="41" cy="64" rx="5.5" ry="3.5" fill="${E}" opacity=".75"/><ellipse cx="79" cy="64" rx="5.5" ry="3.5" fill="${E}" opacity=".75"/>${mouth}
+  <g transform="translate(74 26)"><circle r="6" fill="#ffa53a"/><circle r="6" cx="7" cy="3" fill="#ffb84d"/><circle r="6" cx="2" cy="9" fill="#ff9a2e"/><circle r="3" cx="3" cy="4" fill="#ffe08a"/></g>
+  </svg>`}
+function renderHome(){const now=Date.now();{const due=Object.values(S.srs).filter(s=>s.d<=now).length,st=streak();
+  $('#homeMas').innerHTML=mascot(st>=3?'happy':'normal',96);$('#homeSay').innerHTML=`<span class="th">สวัสดีครับ!</span> ${due?`今天有 ${due} 张卡等你复习～`:st?`已经连续学了 ${st} 天，继续加油！`:'我是 ช้างน้อย，今天一起练泰语吧！'}`}$('#sDue').textContent=Object.values(S.srs).filter(s=>s.d<=now).length;$('#sLearn').textContent=Object.keys(S.srs).length;$('#sStreak').textContent=streak();
   const pool=C.basics.cons.filter(c=>!c[7]),c=pool[Math.floor(now/DAY)%pool.length];
   $('#dayCard').innerHTML=`<div class="small" style="color:#62607a">今日字母</div><div class="ch th">${c[0]}</div><div class="th" style="font-size:20px">${c[0]}อ ${c[2]}</div><div style="color:#e0517b">${esc(c[1])}</div><div style="color:#62607a">${c[3]} · <span class="tag t${c[4]}">${CLS[c[4]]}</span></div><button class="ink" style="margin-top:8px" data-say="${esc(consSay(c))}">听发音</button>`}
 
@@ -336,7 +388,7 @@ function renderQuiz(){S.qs=S.qs||{};const sc=S.qs[qMode]||{r:0,t:0};
   $('#qFb').textContent='';$('#qScore').textContent=sc.t?`本项答对 ${sc.r}/${sc.t}（${Math.round(sc.r/sc.t*100)}%）`:''}
 function qAnswer(i){if(qAns)return;qAns=true;const o=qCur.opts[i],ok=o.ans===qCur.q.ans;S.qs[qMode]=S.qs[qMode]||{r:0,t:0};S.qs[qMode].t++;if(ok)S.qs[qMode].r++;logDay();save();
   document.querySelectorAll('#qOpts button').forEach((b,j)=>{const a=qCur.opts[j];if(a.ans===qCur.q.ans)b.style.cssText+=';background:var(--ok);color:#fff;border-color:var(--ok)';else if(j===i)b.style.cssText+=';background:var(--bad);color:#fff;border-color:var(--bad)'});
-  const sc=S.qs[qMode];$('#qFb').innerHTML=ok?'<b style="color:var(--ok)">答对了</b>':`<b style="color:var(--bad)">不对</b>，正确答案：<span class="th">${esc(qCur.q.label)}</span>`;$('#qScore').textContent=`本项答对 ${sc.r}/${sc.t}（${Math.round(sc.r/sc.t*100)}%）`}
+  const sc=S.qs[qMode];$('#qFb').innerHTML=`<span style="display:inline-block;vertical-align:middle">${mascot(ok?'happy':'sad',44)}</span> `+(ok?'<b style="color:var(--ok)">答对了</b>':`<b style="color:var(--bad)">不对</b>，正确答案：<span class="th">${esc(qCur.q.label)}</span>`);$('#qScore').textContent=`本项答对 ${sc.r}/${sc.t}（${Math.round(sc.r/sc.t*100)}%）`}
 function renderLD(){const c=lSel,inR=!!S.srs['c:'+c[0]];
   $('#lDetail').innerHTML=`<div class="row" style="gap:16px;flex-wrap:nowrap"><div class="th" style="font-size:84px;line-height:1.1;flex:none">${c[0]}</div><div><div class="th" style="font-size:20px">${c[0]}อ ${c[2]}</div><div style="color:var(--acc)">${esc(c[1])}</div><div>${c[3]} <span class="tag t${c[4]}">${CLS[c[4]]}</span></div></div></div>
   <div class="small" style="margin-top:6px">首音 <b>${c[5]}</b>：${HINT[c[5]]||''}；尾音：${c[6]==='—'?'一般不做尾音':'读 <b>-'+c[6]+'</b>'}</div>
@@ -365,7 +417,7 @@ function buildQueue(){const all=cards($('#rDeck').value),now=Date.now();if(S.nt.
   const due=all.filter(c=>S.srs[c.id]&&S.srs[c.id].d<=now).sort((a,b)=>S.srs[a.id].d-S.srs[b.id].d);
   Q=[...due,...all.filter(c=>!S.srs[c.id]).slice(0,Math.max(0,S.newPer-S.nt.n))];qi=qDone=0;qTotal=Q.length;renderCard()}
 function renderCard(){const el=$('#rCard');el.classList.remove('show');$('#rBar').style.width=(qTotal?qDone/qTotal*100:0)+'%';
-  if(qi>=Q.length){el.innerHTML=`<h2>今天这组完成了</h2><p class="mute">明天再来，或者去学点新内容。</p><div class="row"><button data-go="learn">学新短语</button><button data-go="speak">去跟读打分</button></div>`;return}
+  if(qi>=Q.length){el.innerHTML=`${mascot('happy',110)}<h2>今天这组完成了</h2><p class="mute">明天再来，或者去学点新内容。</p><div class="row"><button data-go="learn">学新短语</button><button data-go="speak">去跟读打分</button></div>`;return}
   const c=Q[qi],z=$('#rDir').value==='z2t';
   el.innerHTML=`<div class="small mute">${S.srs[c.id]?'复习':'新卡片'} · 剩 ${Q.length-qi} 张</div><div class="${z?'':'th'}" style="font-size:${z?'28px':c.th.length<=4?'92px':'clamp(30px,8vw,48px)'};line-height:1.3">${esc(z?c.z:c.th)}</div>
   ${z?'':`<button class="sm" data-say="${esc(c.say)}">听</button>`}<div class="back">${z?`<div class="th" style="font-size:34px">${esc(c.th)}</div>`:''}<div style="color:var(--acc);font-size:18px">${esc(c.r||'')}</div>${z?`<button class="sm" data-say="${esc(c.say)}">听</button>`:`<div style="font-size:18px">${esc(c.z)}</div>`}</div>
@@ -466,7 +518,7 @@ function showResult(x,P){const parts=[];let asrR=null,tR=null;
   const C2=2*Math.PI*52;
   let heard='';if(asrR){const H=normT(asrR.text);heard=`<p style="margin:8px 0 0">我听到：<span class="th" style="font-size:19px">${esc(asrR.text||'（没识别出来）')}</span></p><p class="th" style="font-size:20px;margin:4px 0">${words(x.t).map(w=>`<span class="${H.includes(normT(w))?'w-ok':'w-bad'}">${esc(w)}</span>`).join(' ')}</p><p class="small mute" style="margin:0">绿色＝识别到了，红色波浪线＝没识别到，重点练这些</p>`}
   let tones='';if(tR){tones=`<div class="syl">${tR.res.map(s=>`<span class="${s.ok?'ok':'no'}">${esc(s.s)} ${s.tch?(s.ok?'一致 ✓':(s.ref===s.mine?'走向对，但高低不同':'标准'+s.ref+'，你'+s.mine)):(s.ok?TN[s.t]+' ✓':'应为'+TN[s.t]+'，像'+TN[s.got])}</span>`).join('')}</div><div class="pc">${curve(tR.U,tR.R||tR.E)}</div><p class="small mute" style="margin:0">${tR.R?`灰色虚线＝${tR.who}的音高，粉色＝你的音高。音高走向相似度 ${Math.round(tR.refS)} 分`:'灰色虚线＝应有的声调走向，粉色＝你的音高'}</p>`}
-  box.innerHTML=`<div class="res"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C2*total/100} ${C2}"/></svg><b>${total}<span>${word}</span></b></div>
+  box.innerHTML=`<div class="masrow">${mascot(total>=85?'happy':total>=60?'normal':'sad',72)}<div class="say">${total>=85?'ช้างน้อย 给你鼓掌！发音很棒':total>=60?'不错哦，照着下面的提示再来一次会更好':'别灰心，先多听几遍标准音再试'}</div></div><div class="res"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C2*total/100} ${C2}"/></svg><b>${total}<span>${word}</span></b></div>
   <div>${parts.map(p=>`<div class="bar"><span>${p[0]}</span><span class="m"><i style="width:${p[1]}%;background:${p[1]>=85?'var(--ok)':p[1]>=60?'var(--gold)':'var(--bad)'}"></i></span><em>${p[1]}</em></div>`).join('')}${prev!=null?`<div class="small mute">之前最高 ${prev} 分</div>`:''}</div></div>${heard}${tones}
   <div class="row" style="margin-top:10px"><button class="sm" id="rMine">听我的</button><button class="sm ink" id="rStd">听标准</button><button class="sm pri" id="rAgain">再来一次</button></div>`;
   $('#sLive').textContent='';box.scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -616,6 +668,7 @@ $('#shOff').onclick=()=>{S.sheet='';S.mine=S.mine.filter(m=>m.src!=='sheet');sav
 addEventListener('online',()=>{fetchContent(false);syncSheet(false)});
 async function cacheAudio(){if(!('caches' in window)||!navigator.onLine||!C||!C.audio)return;try{const c=await caches.open('thai-audio');
   const srcs=[...new Set(Object.values(C.audio).map(a=>a.src||a))];for(const s of srcs){if(!navigator.onLine)return;if(!(await c.match(s)))await c.add(s).catch(()=>{})}}catch(e){}}
+$('#hMas').innerHTML=mascot('normal',38);
 route();fetchContent(false).then(()=>setTimeout(cacheAudio,3000));if(S.sheet&&navigator.onLine&&Date.now()-S.sheetAt>6e5)syncSheet(false);
 }
 </script>
