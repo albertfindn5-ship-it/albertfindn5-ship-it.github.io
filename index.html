@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a2c6b">
+<title>泰语学习</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+
+<style>
+/* VOICE: 友好清爽的随身练习本  IDEA: 泰国小学字母卡 + 抽认卡盒  PICTURE: 大字母卡、打分圆环与声调曲线
+   COLOUR and TYPE: 深靛蓝为主、莲花粉点睛、寺庙金辅助；系统字体（离线可用）  LAYOUT: 手机优先，底部导航 */
+:root{color-scheme:light dark;
+--bg:light-dark(#faf8f5,#14151c);--card:light-dark(#fff,#1e2030);--ink:light-dark(#1c1b29,#f0eee9);--mute:light-dark(#62607a,#a9a7bb);
+--line:light-dark(#e6e2da,#2e3046);--band:light-dark(#2a2c6b,#20225a);--acc:#e0517b;--gold:#e8b04a;--ok:#178f7d;--bad:#d4465d;
+--M:#3d5bd6;--H:#d4465d;--L:#178f7d;--soft:light-dark(#f1eefb,#262848)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+.th{font-family:"Noto Sans Thai","Noto Sans Thai UI",Sarabun,Thonburi,"Leelawadee UI",Tahoma,sans-serif}
+h1,h2,h3{line-height:1.2;margin:0 0 .45em;text-wrap:balance}h1{font-size:clamp(24px,6vw,34px)}h2{font-size:21px}h3{font-size:17px}
+header{background:var(--band);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header b{font-size:18px}header .st{margin-left:auto;font-size:13px;opacity:.8}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.bot a{color:var(--mute);text-decoration:none;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 8px;min-height:54px}
+nav.bot a svg{width:22px;height:22px}nav.bot a.on{color:var(--acc);font-weight:600}
+main{max-width:900px;margin:0 auto;padding:16px 14px calc(90px + env(safe-area-inset-bottom))}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.grid{display:grid;gap:14px}@media(min-width:720px){.g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.mute{color:var(--mute)}.small{font-size:14px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 15px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button.ink{background:var(--band);border-color:var(--band);color:#fff}
+button.sm{min-height:38px;padding:4px 12px;font-size:14px;border-radius:10px}button:disabled{opacity:.45}
+input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{font-size:14px;color:var(--mute);display:block;margin:10px 0 4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px;scrollbar-width:none}.chips button{flex:none}
+.chips button.on{background:var(--band);color:#fff;border-color:var(--band)}
+.hero{background:var(--band);color:#fff;border-radius:20px;padding:20px;margin-bottom:14px;display:grid;gap:16px}
+@media(min-width:720px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+.bigcard{background:#fff;color:#1c1b29;border-radius:18px;padding:16px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+.bigcard .ch{font-size:110px;line-height:1.1}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.stat{background:rgba(255,255,255,.1);border-radius:14px;padding:8px 10px}.stat b{display:block;font-size:26px}.stat span{font-size:12px;opacity:.85}
+.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;color:#fff;white-space:nowrap}.tM{background:var(--M)}.tH{background:var(--H)}.tL{background:var(--L)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.lt{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--cl);border-radius:14px;padding:6px 2px;text-align:center;min-height:92px;font:inherit;color:inherit}
+.lt .c{font-size:38px;line-height:1.15;display:block}.lt .w{font-size:12px;color:var(--mute);display:block}.lt.rare{opacity:.55}
+table.t{width:100%;border-collapse:collapse;font-size:15px}table.t td,table.t th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.rules{width:100%;border-collapse:collapse;font-size:14px}table.rules td,table.rules th{border:1px solid var(--line);padding:7px 4px;text-align:center}table.rules th{background:var(--soft)}
+.tonebtns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.tonebtns button{padding:6px 2px;display:flex;flex-direction:column;align-items:center;line-height:1.3}.tonebtns .th{font-size:26px}
+.it{padding:12px 0;border-bottom:1px solid var(--line)}.it:last-child{border:0}
+.it .t{font-size:23px;line-height:1.35}.it .r{color:var(--acc);font-size:15px}.it .who{font-size:12px;background:var(--soft);border-radius:6px;padding:1px 7px;margin-right:6px}
+.it .ex{margin-top:6px;padding:8px 10px;background:var(--soft);border-radius:10px;font-size:15px}
+.it .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.best{font-size:12px;border-radius:999px;padding:1px 8px;background:var(--soft);color:var(--mute);margin-left:6px;white-space:nowrap}
+.flash{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.flash .back{display:none}.flash.show .back{display:block}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:460px}
+.meter{height:8px;background:var(--line);border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+.target{text-align:center}.target .t{font-size:clamp(28px,8vw,44px);line-height:1.35}
+.mic{width:96px;height:96px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-weight:700;font-size:16px;display:block;margin:16px auto 6px;box-shadow:0 6px 0 #a83357}
+.mic.on{background:var(--bad);animation:pulse 1.1s infinite}@keyframes pulse{50%{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){.mic.on{animation:none}}
+.live{text-align:center;min-height:1.8em;color:var(--mute)}
+.res{display:grid;gap:14px}@media(min-width:620px){.res{grid-template-columns:150px minmax(0,1fr);align-items:center}}
+.ring{width:140px;height:140px;margin:0 auto;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:38px;line-height:1}.ring b span{font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}.bar .m{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.bar .m i{display:block;height:100%}
+.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.w-ok{color:var(--ok)}.w-bad{color:var(--bad);text-decoration:underline wavy}
+.syl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.syl span{border-radius:10px;padding:4px 9px;font-size:14px;border:1px solid var(--line)}
+.syl .ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border-color:var(--ok)}.syl .no{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:var(--bad)}
+.pc svg{width:100%;height:150px;display:block}
+.note{background:var(--soft);border-radius:12px;padding:10px 13px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1c1b29;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+.toast.on{opacity:1}
+.diag li{margin:3px 0}
+</style>
+</head>
+<body>
+<header><b>泰语学习 · <span class="th">เรียนภาษาไทย</span></b><span class="st" id="net"></span></header>
+<main>
+<section id="v-home">
+  <div class="hero">
+    <div>
+      <h1>每天 15 分钟，从字母到开口说</h1>
+      <div class="stats"><div class="stat"><b id="sDue">0</b><span>待复习</span></div><div class="stat"><b id="sLearn">0</b><span>已学卡片</span></div><div class="stat"><b id="sStreak">0</b><span>连续天数</span></div></div>
+      <div class="row" style="margin-top:12px"><button class="pri" data-go="review">开始复习</button><button data-go="speak" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.4)">跟读打分</button></div>
+    </div>
+    <div class="bigcard" id="dayCard"></div>
+  </div>
+  <div class="card" id="updBox" hidden></div>
+  <div class="card"><h2>4 周入门路线</h2>
+    <ol style="padding-left:1.2em;margin:0">
+      <li><b>第 1 周 发音地基：</b>5 个声调、9 个中辅音、长短元音；短语学「问候礼貌」。</li>
+      <li><b>第 2 周 认全辅音：</b>高、低辅音和声调规则；学「数字」「购物」。</li>
+      <li><b>第 3 周 句子：</b>「常用句型」+「吃饭」「出行」，每天跟读打分 10 句。</li>
+      <li><b>第 4 周 开口用：</b>情景对话、工作用语、年轻人流行语；把生活里看到的词收进词库。</li>
+    </ol>
+    <p class="note" style="margin:10px 0 0">每天：5 分钟闪卡 → 5 分钟新内容 → 5 分钟跟读打分。拼读写法 <b>g/k、dt/t、bp/p</b> ≈ 拼音 <b>g/k、d/t、b/p</b>；声调标记 à 低、â 降、á 高、ǎ 升、无符号中平。</p>
+  </div>
+</section>
+
+<section id="v-basics">
+  <div class="chips" id="bTabs"><button class="sm on" data-bt="cons">辅音</button><button class="sm" data-bt="vow">元音</button><button class="sm" data-bt="tone">声调</button></div>
+  <div id="b-cons">
+    <div class="card" id="lDetail"></div>
+    <div class="chips" id="lFilter"></div>
+    <div class="lgrid" id="lGrid"></div>
+    <p class="small mute">顶部色条：<span class="tag tM">中辅音</span> <span class="tag tH">高辅音</span> <span class="tag tL">低辅音</span>；半透明的是少用或已废弃的字母。</p>
+  </div>
+  <div id="b-vow" hidden><div class="card"><h2>元音</h2><p class="small mute">◌ 代表辅音的位置。长短不同意思就不同：<span class="th">เข้า</span> kâo 进入 / <span class="th">ข้าว</span> kâao 米饭。</p><table class="t" id="vTable"></table></div></div>
+  <div id="b-tone" hidden>
+    <div class="card">
+      <h2>五个声调</h2>
+      <svg viewBox="0 0 330 170" role="img" aria-label="五个声调的音高走向" style="width:100%;height:auto">
+        <g stroke="var(--line)"><line x1="30" y1="20" x2="300" y2="20"/><line x1="30" y1="80" x2="300" y2="80"/><line x1="30" y1="140" x2="300" y2="140"/></g>
+        <g font-size="11" fill="var(--mute)"><text x="2" y="24">高</text><text x="2" y="84">中</text><text x="2" y="144">低</text></g>
+        <g fill="none" stroke-width="4" stroke-linecap="round"><path d="M40,80 L300,80" stroke="#7a7891"/><path d="M40,108 C120,116 220,132 300,140" stroke="#178f7d"/><path d="M40,46 C110,22 170,40 300,140" stroke="#d4465d"/><path d="M40,72 C130,72 220,52 300,20" stroke="#e8b04a"/><path d="M40,104 C110,142 200,128 300,34" stroke="#3d5bd6"/></g>
+        <g font-size="13" font-weight="700"><text x="96" y="98" fill="#7a7891">中</text><text x="196" y="156" fill="#178f7d">低</text><text x="124" y="18" fill="#d4465d">降</text><text x="306" y="24" fill="#c08a1d">高</text><text x="306" y="44" fill="#3d5bd6">升</text></g>
+      </svg>
+      <p class="small mute">点下面的音节听，这组都是 kaa，只差声调：</p>
+      <div class="tonebtns" id="toneBtns"></div>
+      <div class="row" style="margin-top:10px"><button class="ink" id="twister"></button></div>
+    </div>
+    <div class="card"><h3>和普通话对照</h3>
+      <table class="rules"><tr><th>声调</th><th>大致像</th><th>标记</th></tr><tr><td>中平</td><td>比一声略低的平调</td><td>kaa</td></tr><tr><td>低</td><td>低平、略往下沉</td><td>kàa</td></tr><tr><td>降</td><td>像四声，先略升再落</td><td>kâa</td></tr><tr><td>高</td><td>从中往上扬</td><td>káa</td></tr><tr><td>升</td><td>像三声，先低后升</td><td>kǎa</td></tr></table>
+      <h3 style="margin-top:14px">声调规则表</h3>
+      <p class="small mute">活音节＝长元音结尾或以 m/n/ng/y/w 结尾；死音节＝短元音结尾或以 k/t/p 结尾。</p>
+      <div style="overflow-x:auto"><table class="rules"><tr><th>辅音</th><th>活·无符号</th><th>死·无符号</th><th>◌่</th><th>◌้</th><th>◌๊</th><th>◌๋</th></tr>
+      <tr><td><span class="tag tM">中</span></td><td>中平</td><td>低</td><td>低</td><td>降</td><td>高</td><td>升</td></tr>
+      <tr><td><span class="tag tH">高</span></td><td>升</td><td>低</td><td>低</td><td>降</td><td>—</td><td>—</td></tr>
+      <tr><td><span class="tag tL">低</span></td><td>中平</td><td>短→高<br>长→降</td><td>降</td><td>高</td><td>—</td><td>—</td></tr></table></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-learn">
+  <div class="chips" id="pCats"></div>
+  <input id="pSearch" placeholder="搜索中文、泰文或拼读" style="margin-bottom:10px">
+  <div class="card" id="pList"></div>
+</section>
+
+<section id="v-review">
+  <h1>闪卡复习</h1>
+  <div class="row"><div style="flex:1 1 140px"><label for="rDeck">卡组</label><select id="rDeck"><option value="all">全部</option><option value="basics">字母和元音</option><option value="phr">日常用语和句子</option><option value="slang">流行语</option><option value="mine">我的词库</option></select></div>
+  <div style="flex:1 1 140px"><label for="rDir">方向</label><select id="rDir"><option value="t2z">看泰语 → 想中文</option><option value="z2t">看中文 → 说泰语</option></select></div></div>
+  <div class="meter" style="margin:12px 0"><i id="rBar" style="width:0"></i></div>
+  <div class="card flash" id="rCard"></div>
+</section>
+
+<section id="v-speak">
+  <div class="card">
+    <label for="sPick" style="margin-top:0">练习哪一句</label><select id="sPick"></select>
+    <div class="target" style="margin-top:12px"><div class="t th" id="sT"></div><div style="color:var(--acc)" id="sR"></div><div class="mute" id="sZ"></div></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="ink sm" id="sPlay">听标准</button><button class="sm" id="sSlow">慢速</button><button class="sm" id="sMine" disabled>听我的</button></div>
+    <button class="mic" id="sMic">开始说</button>
+    <div class="live" id="sLive">先听标准音，再点按钮跟着说，说完再点一下</div>
+  </div>
+  <div class="card" id="sRes" hidden></div>
+  <div class="row" style="justify-content:center"><button id="sPrev">上一句</button><button id="sNext">下一句</button></div>
+  <p class="small mute" style="margin-top:14px">打分怎么算：<b>发音准确</b>＝手机语音识别听出的内容和原句有多接近（需要联网）；<b>声调</b>＝你的音高曲线和每个音节应有的声调走向对比；<b>节奏</b>＝语速是否自然。识别打分用的是安卓 Chrome 的语音识别，仅供练习参考。</p>
+</section>
+
+<section id="v-me">
+  <div class="chips" id="mTabs"><button class="sm on" data-mt="words">我的词库</button><button class="sm" data-mt="set">设置</button><button class="sm" data-mt="upd">内容更新</button><button class="sm" data-mt="bak">备份</button></div>
+  <div id="m-words">
+    <div class="card"><h3>添加一个词或句子</h3>
+      <form id="mForm"><label for="mT" style="margin-top:0">泰语</label><input id="mT" class="th" required style="font-size:20px">
+        <div class="grid g2"><div><label for="mR">拼读（可选，带声调符号才能测声调）</label><input id="mR" placeholder="如 sà-wàt-dii"></div><div><label for="mZ">中文意思</label><input id="mZ" required></div></div>
+        <div class="grid g2"><div><label for="mC">分类</label><input id="mC" placeholder="如 菜单、招牌、工作"></div><div><label for="mN">备注</label><input id="mN" placeholder="在哪看到、例句"></div></div>
+        <div class="row" style="margin-top:12px"><button class="pri" type="submit">加入词库</button><button type="button" id="mTry">先听一下</button></div></form>
+      <details style="margin-top:12px"><summary>批量导入</summary><p class="small mute">每行一个：泰语 | 拼读 | 中文 | 分类（用 | 或 Tab 分隔，拼读和分类可空）</p><textarea id="mBulk" rows="4" class="th" placeholder="ตลาด | dtà-làat | 市场 | 地点"></textarea><button style="margin-top:8px" id="mBulkGo">导入</button></details>
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">已收集 <span id="mCount">0</span> 个</h3><input id="mSearch" placeholder="搜索" style="max-width:180px"></div><div id="mList"></div></div>
+  </div>
+  <div id="m-set" hidden>
+    <div class="card"><h3>发音检查</h3><ul class="diag small" id="diag"></ul><div class="row"><button class="ink" id="tTest">测试发音</button><button id="iBtn" hidden>安装到主屏幕</button></div>
+      <label for="bVoice">泰语语音</label><select id="bVoice"></select>
+      <label for="bRate">语速 <span id="bRateV"></span></label><input id="bRate" type="range" min="0.5" max="1.1" step="0.05" style="padding:0">
+      <p class="note" style="margin-top:12px">没有声音？安卓：设置 → 系统 → 语言和输入法 → 文字转语音输出 → 首选引擎选「Google 语音服务」→ 点齿轮 → 安装语音数据 → 下载「泰语」。下载后断网也能发音。</p>
+    </div>
+    <div class="card"><h3>打分方式</h3><select id="bMode"><option value="auto">自动（推荐）</option><option value="both">一次说完：同时识别和测声调</option><option value="two">分两遍：先识别，再测声调</option><option value="tone">只测声调（离线可用）</option><option value="asr">只识别发音</option></select>
+      <p class="small mute">有些手机不能同时「语音识别」和「录音」，自动模式发现冲突后会改成分两遍。</p>
+      <label for="bGender">我是</label><select id="bGender"><option value="m">男生（ครับ / ผม）</option><option value="f">女生（ค่ะ·คะ / ฉัน）</option></select>
+      <label for="bNew">每天新卡数量</label><input id="bNew" type="number" min="0" max="50">
+    </div>
+  </div>
+  <div id="m-upd" hidden><div class="card"><h3>内容更新</h3><p id="uInfo"></p><button class="pri" id="uBtn">检查更新</button><p id="uMsg" class="small"></p>
+    <p class="small mute">新的流行语、句子和对话会定期加进内容包。有网时打开 App 会自动检查，更新后离线也能用。</p></div></div>
+  <div id="m-bak" hidden><div class="card"><h3>备份进度和词库</h3><p class="small mute">进度存在这台手机的浏览器里。清除浏览器数据前先导出备份。</p>
+    <div class="row"><button class="ink" id="bExport">导出备份文件</button><button id="bCopy">复制备份文本</button></div>
+    <label for="bImport">从备份文件恢复</label><input type="file" id="bImport" accept=".json,application/json">
+    <details style="margin-top:10px"><summary>粘贴备份文本恢复</summary><textarea id="bPaste" rows="4"></textarea><button style="margin-top:8px" id="bPasteGo">恢复</button></details>
+    <div class="row" style="margin-top:12px"><button class="sm" id="bReset">清空学习进度</button></div><p id="bMsg" class="small"></p></div></div>
+</section>
+</main>
+<nav class="bot" id="nav">
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>首页</a>
+  <a href="#basics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>入门</a>
+  <a href="#learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>短语</a>
+  <a href="#review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h13a1 1 0 0 1 1 1v12"/></svg>复习</a>
+  <a href="#speak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>跟读</a>
+  <a href="#me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>我的</a>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5,today=()=>new Date().toLocaleDateString('sv');
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
+
+/* ---------- 状态 ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const KEY='thai-pwa-v1',CKEY='thai-pwa-content';
+const def=()=>({srs:{},mine:[],log:{},nt:{d:'',n:0},g:'m',rate:.85,voice:'',newPer:10,mode:'auto',conc:null,best:{}});
+let S=def();try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o)S=Object.assign(def(),o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const logDay=()=>{const d=today();S.log[d]=(S.log[d]||0)+1};
+function streak(){let n=0,t=new Date();for(;;){const d=t.toLocaleDateString('sv');if(S.log[d]){n++;t=new Date(t-DAY)}else if(!n&&d===today())t=new Date(t-DAY);else break}return n}
+let C=null;try{C=JSON.parse(localStorage.getItem(CKEY)||'null')}catch(e){}
+
+/* ---------- 文本工具 ---------- */
+const CLS={M:'中辅音',H:'高辅音',L:'低辅音'};
+const HINT={g:'≈拼音 g（不送气）',k:'≈拼音 k（送气）',dt:'≈拼音 d（不送气）',t:'≈拼音 t（送气）',bp:'≈拼音 b（不送气）',p:'≈拼音 p（送气）',b:'真浊音 b，声带振动',d:'真浊音 d，声带振动',j:'≈拼音 j / zh（不送气）',ch:'≈拼音 q / ch（送气）',ng:'鼻音 ng，像「昂」的尾音放到开头',s:'≈拼音 s',h:'≈拼音 h',f:'≈拼音 f',m:'≈拼音 m',n:'≈拼音 n',l:'≈拼音 l',r:'舌尖颤音，口语常读成 l',y:'≈拼音 y',w:'≈拼音 w','ʔ':'本身不发音，给元音当「座位」'};
+const sayText=t=>String(t).replace(/\.\.\.|…/g,' ').replace(/◌/g,'ก').replace(/555/g,'ห้าห้าห้า').replace(/\s+/g,' ').trim();
+const consSay=c=>(({'ฃ':'ข','ฅ':'ค'})[c[0]]||c[0])+'อ '+c[2];
+function pol(t,r,z,who){if(S.g!=='f'||(who&&who!=='我'))return[t,r];const q=/[？?]$/.test(z||'');
+  return[t.replace(/ครับ/g,q?'คะ':'ค่ะ').replace(/ผม/g,'ฉัน'),(r||'').replace(/kráp/g,q?'ká':'kâ').replace(/pǒm/g,'chán')]}
+
+/* ---------- 发音（系统语音） ---------- */
+let voices=[];const hasTTS='speechSynthesis' in window;
+function loadVoices(){if(!hasTTS)return;voices=speechSynthesis.getVoices().filter(v=>/^th/i.test(v.lang));renderSet()}
+if(hasTTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(text,rate,onend){
+  if(!hasTTS){toast('浏览器不支持朗读');onend&&onend();return}
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sayText(text));u.lang='th-TH';
+    const v=voices.find(v=>v.voiceURI===S.voice)||voices[0];if(v)u.voice=v;u.rate=rate||S.rate;
+    let started=false;u.onstart=()=>started=true;u.onend=()=>onend&&onend();u.onerror=()=>{toast('发音失败：请在「我的 → 设置」检查泰语语音');onend&&onend()};
+    speechSynthesis.speak(u);setTimeout(()=>{if(!started&&!speechSynthesis.speaking)toast('没有声音？到「我的 → 设置」安装泰语语音')},2500)
+  }catch(e){toast('无法播放语音')}}
+
+/* ---------- 内容 ---------- */
+function allPacks(){return C?C.packs:[]}
+function practiceItems(){const a=[];
+  allPacks().forEach(p=>p.items.forEach((x,i)=>{const base=p.kind==='pattern'?x.ex:x;
+    if(base&&!/\.\.\./.test(base.th)){const[t,r]=pol(base.th,base.r,base.zh,x.who);a.push({id:p.id+':'+i,t,r,z:base.zh,g:p.title})}
+    if(p.kind==='slang'&&x.ex){const[t,r]=pol(x.ex.th,x.ex.r,x.ex.zh);a.push({id:p.id+':'+i+'e',t,r,z:x.ex.zh,g:p.title+'·例句'})}}));
+  S.mine.forEach(m=>a.push({id:'m:'+m.id,t:m.t,r:m.r,z:m.z,g:'我的词库'}));return a}
+
+/* ---------- 路由 ---------- */
+const VIEWS=['home','basics','learn','review','speak','me'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+  VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  if(!C)return;
+  ({home:renderHome,basics:renderBasics,learn:renderLearn,review:buildQueue,speak:renderSpeak,me:renderMe})[v]();scrollTo(0,0)}
+addEventListener('hashchange',route);
+
+/* ---------- 首页 ---------- */
+function renderHome(){const now=Date.now();$('#sDue').textContent=Object.values(S.srs).filter(s=>s.d<=now).length;$('#sLearn').textContent=Object.keys(S.srs).length;$('#sStreak').textContent=streak();
+  const pool=C.basics.cons.filter(c=>!c[7]),c=pool[Math.floor(now/DAY)%pool.length];
+  $('#dayCard').innerHTML=`<div class="small" style="color:#62607a">今日字母</div><div class="ch th">${c[0]}</div><div class="th" style="font-size:20px">${c[0]}อ ${c[2]}</div><div style="color:#e0517b">${esc(c[1])}</div><div style="color:#62607a">${c[3]} · <span class="tag t${c[4]}">${CLS[c[4]]}</span></div><button class="ink" style="margin-top:8px" data-say="${esc(consSay(c))}">听发音</button>`}
+
+/* ---------- 入门 ---------- */
+let lf='all',lSel=null;
+function renderBasics(){const B=C.basics;lSel=lSel||B.cons[0];
+  $('#lFilter').innerHTML=[['all','全部 44'],['M','中辅音'],['H','高辅音'],['L','低辅音'],['common','常用']].map(([k,n])=>`<button class="sm ${lf===k?'on':''}" data-lf="${k}">${n}</button>`).join('');
+  $('#lGrid').innerHTML=B.cons.filter(c=>lf==='all'||(lf==='common'?!c[7]:c[4]===lf)).map(c=>`<button class="lt ${c[7]?'rare':''}" style="--cl:var(--${c[4]})" data-l="${c[0]}"><span class="c th">${c[0]}</span><span class="w th">${c[2]}</span><span class="w">${c[3]}</span></button>`).join('');
+  renderLD();
+  $('#vTable').innerHTML='<tr><th>元音</th><th>拼读</th><th>怎么发</th><th></th></tr>'+B.vow.map(v=>`<tr><td class="th" style="font-size:26px">${v[0]}</td><td style="color:var(--acc)">${v[1]}</td><td>${v[3]} · ${v[2]}</td><td><button class="sm" data-say="${v[0]}">听</button></td></tr>`).join('');
+  $('#toneBtns').innerHTML=B.tones.map(t=>`<button data-say="${t[0]}"><span class="th">${t[0]}</span><b>${t[2]}</b><span class="small mute">${t[1]} ${t[3]}</span></button>`).join('');
+  const tw=B.twister;$('#twister').dataset.say=tw[0];$('#twister').innerHTML=`绕口令 <span class="th">${tw[0]}</span>`;$('#twister').title=tw[1]+' '+tw[2]}
+function renderLD(){const c=lSel,inR=!!S.srs['c:'+c[0]];
+  $('#lDetail').innerHTML=`<div class="row" style="gap:16px;flex-wrap:nowrap"><div class="th" style="font-size:84px;line-height:1.1;flex:none">${c[0]}</div><div><div class="th" style="font-size:20px">${c[0]}อ ${c[2]}</div><div style="color:var(--acc)">${esc(c[1])}</div><div>${c[3]} <span class="tag t${c[4]}">${CLS[c[4]]}</span></div></div></div>
+  <div class="small" style="margin-top:6px">首音 <b>${c[5]}</b>：${HINT[c[5]]||''}；尾音：${c[6]==='—'?'一般不做尾音':'读 <b>-'+c[6]+'</b>'}</div>
+  <div class="row" style="margin-top:10px"><button class="ink sm" data-say="${esc(consSay(c))}">听字母名</button><button class="sm" data-say="${c[2]}">听例词</button><button class="sm" data-learn="${c[0]}" ${inR?'disabled':''}>${inR?'已在复习中':'加入闪卡'}</button></div>`}
+
+/* ---------- 短语 ---------- */
+let pc=0;
+function renderLearn(){const P=allPacks();if(pc>=P.length)pc=0;
+  $('#pCats').innerHTML=P.map((p,i)=>`<button class="sm ${pc===i?'on':''}" data-pc="${i}">${esc(p.title)}</button>`).join('');
+  const q=$('#pSearch').value.trim().toLowerCase();
+  const list=q?P.flatMap((p,pi)=>p.items.map((x,i)=>[p,x,i])).filter(([,x])=>JSON.stringify(x).toLowerCase().includes(q)):P[pc].items.map((x,i)=>[P[pc],x,i]);
+  $('#pList').innerHTML=list.length?list.map(([p,x,i])=>{const[t,r]=pol(x.th,x.r,x.zh,x.who),hasEx=!!x.ex;const ex=hasEx?pol(x.ex.th,x.ex.r,x.ex.zh,x.who):null;
+    const pid=p.kind==='pattern'?p.id+':'+i:p.id+':'+i,canP=p.kind==='pattern'||!/\.\.\./.test(x.th),b=S.best[pid];
+    return `<div class="it"><div class="t th">${x.who?`<span class="who">${esc(x.who)}</span>`:''}${esc(t)}</div><div class="r">${esc(r)}</div><div>${esc(x.zh)}${b!=null?`<span class="best">最高 ${b} 分</span>`:''}</div>${x.note?`<div class="small mute">${esc(x.note)}</div>`:''}
+    ${hasEx?`<div class="ex"><span class="th" style="font-size:19px">${esc(ex[0])}</span><br><span style="color:var(--acc)">${esc(ex[1])}</span><br>${esc(x.ex.zh)}</div>`:''}
+    <div class="acts"><button class="sm ink" data-say="${esc(t)}">播放</button><button class="sm" data-slow="${esc(t)}">慢速</button>${hasEx?`<button class="sm" data-say="${esc(ex[0])}">听例句</button>`:''}${canP?`<button class="sm pri" data-practice="${esc(pid)}">跟读打分</button>`:''}</div></div>`}).join(''):'<p class="mute">没有找到。可以把它加进「我的词库」。</p>'}
+
+/* ---------- 复习 ---------- */
+function cards(deck){const out=[],B=C.basics;
+  if(deck==='all'||deck==='basics'){B.cons.filter(c=>c[7]<2).forEach(c=>out.push({id:'c:'+c[0],th:c[0],r:c[1],z:c[3]+' · '+CLS[c[4]],say:consSay(c)}));B.vow.forEach(v=>out.push({id:'v:'+v[0],th:v[0],r:v[1],z:v[3]+'元音 · '+v[2],say:v[0]}))}
+  allPacks().forEach(p=>{const dk=p.kind==='slang'?'slang':'phr';if(deck!=='all'&&deck!==dk)return;
+    p.items.forEach((x,i)=>{const b=p.kind==='pattern'?x.ex:x;const[t,r]=pol(b.th,b.r,b.zh,x.who);out.push({id:'p:'+b.th,th:t,r,z:b.zh+(x.note?'（'+x.note+'）':''),say:t})})});
+  if(deck==='all'||deck==='mine')S.mine.forEach(m=>out.push({id:'m:'+m.id,th:m.t,r:m.r,z:m.z,say:m.t}));return out}
+let Q=[],qi=0,qDone=0,qTotal=0;
+function buildQueue(){const all=cards($('#rDeck').value),now=Date.now();if(S.nt.d!==today())S.nt={d:today(),n:0};
+  const due=all.filter(c=>S.srs[c.id]&&S.srs[c.id].d<=now).sort((a,b)=>S.srs[a.id].d-S.srs[b.id].d);
+  Q=[...due,...all.filter(c=>!S.srs[c.id]).slice(0,Math.max(0,S.newPer-S.nt.n))];qi=qDone=0;qTotal=Q.length;renderCard()}
+function renderCard(){const el=$('#rCard');el.classList.remove('show');$('#rBar').style.width=(qTotal?qDone/qTotal*100:0)+'%';
+  if(qi>=Q.length){el.innerHTML=`<h2>今天这组完成了</h2><p class="mute">明天再来，或者去学点新内容。</p><div class="row"><button data-go="learn">学新短语</button><button data-go="speak">去跟读打分</button></div>`;return}
+  const c=Q[qi],z=$('#rDir').value==='z2t';
+  el.innerHTML=`<div class="small mute">${S.srs[c.id]?'复习':'新卡片'} · 剩 ${Q.length-qi} 张</div><div class="${z?'':'th'}" style="font-size:${z?'28px':c.th.length<=4?'92px':'clamp(30px,8vw,48px)'};line-height:1.3">${esc(z?c.z:c.th)}</div>
+  ${z?'':`<button class="sm" data-say="${esc(c.say)}">听</button>`}<div class="back">${z?`<div class="th" style="font-size:34px">${esc(c.th)}</div>`:''}<div style="color:var(--acc);font-size:18px">${esc(c.r||'')}</div>${z?`<button class="sm" data-say="${esc(c.say)}">听</button>`:`<div style="font-size:18px">${esc(c.z)}</div>`}</div>
+  <div style="width:100%;max-width:460px;margin-top:10px" id="rAct"><button class="pri" style="width:100%" id="rShow">${z?'先说出来，再看答案':'想好了，看答案'}</button></div>`}
+const IV=[0,1,3,7,14,30,60,120];
+function grade(g){const c=Q[qi],now=Date.now();let s=S.srs[c.id];if(!s){s=S.srs[c.id]={b:0,d:now};S.nt.n++}
+  if(g===0){s.b=0;s.d=now+6e5;Q.push(c);qTotal++}else if(g===1){s.b=Math.max(1,s.b);s.d=now+DAY;qDone++}else{s.b=Math.min(s.b+1,IV.length-1);s.d=now+IV[s.b]*DAY;qDone++}
+  qi++;logDay();save();renderCard()}
+
+/* ---------- 声调分析 ---------- */
+const TPL={M:[.5,.3,0,-.3,-.6],L:[-.5,-1.5,-2.5,-3,-3.5],F:[2,3,2.5,.5,-2.5],H:[.5,1,1.8,2.8,3.5],R:[-1.5,-2.5,-2.8,-1.5,1.5]};
+const TN={M:'中平',L:'低',F:'降',H:'高',R:'升'};
+function sylls(r){return String(r||'').replace(/\.\.\./g,' ').split(/[\s-]+/).filter(s=>/[a-zɛɔəʉ]/i.test(s.normalize('NFD'))).map(s=>{const d=s.normalize('NFD');
+  return{s,t:d.includes('̀')?'L':d.includes('̂')?'F':d.includes('́')?'H':d.includes('̌')?'R':'M'}})}
+const resamp=(a,n)=>{if(!a.length)return Array(n).fill(0);return Array.from({length:n},(_,i)=>{const x=n===1?0:i*(a.length-1)/(n-1),k=Math.floor(x),f=x-k;return a[k]*(1-f)+(a[Math.min(k+1,a.length-1)])*f})};
+const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
+async function toMono16k(blob){const ab=await blob.arrayBuffer();const AC=window.AudioContext||window.webkitAudioContext;const ctx=new AC();const buf=await ctx.decodeAudioData(ab);ctx.close&&ctx.close();
+  const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(buf.duration*16000)),16000);const s=off.createBufferSource();s.buffer=buf;s.connect(off.destination);s.start();return (await off.startRendering()).getChannelData(0)}
+function track(x){const sr=16000,fr=640,hop=160,mn=Math.floor(sr/450),mx=Math.ceil(sr/70),W=fr-mx,out=[],rms=[];
+  for(let i=0;i+fr<x.length;i+=hop){let e=0;for(let j=i;j<i+fr;j++)e+=x[j]*x[j];rms.push(Math.sqrt(e/fr))}
+  const th=Math.max(.1*Math.max(0,...rms),.004),d=new Float32Array(mx+1);
+  for(let n=0,i=0;i+fr<x.length;n++,i+=hop){if(rms[n]<th){out.push(0);continue}
+    for(let t=1;t<=mx;t++){let s=0;for(let j=0;j<W;j++){const v=x[i+j]-x[i+j+t];s+=v*v}d[t]=s}
+    let cs=0,tau=0;const c=new Float32Array(mx+1);c[0]=1;for(let t=1;t<=mx;t++){cs+=d[t];c[t]=cs>0?d[t]*t/cs:1}
+    for(let t=mn;t<mx;t++){if(c[t]<.15){while(t+1<mx&&c[t+1]<c[t])t++;tau=t;break}}
+    if(tau){const a=c[tau-1],b=c[tau],g=c[tau+1],den=a-2*b+g;const p=den?(a-g)/(2*den):0;out.push(sr/(tau+p))}else out.push(0)}
+  // 去掉过短的浊音段、修正八度跳变、中值平滑
+  for(let i=0;i<out.length;){if(!out[i]){i++;continue}let j=i;while(j<out.length&&out[j])j++;if(j-i<3)for(let k=i;k<j;k++)out[k]=0;i=j}
+  const md=median(out.filter(Boolean));const f=out.map(v=>!v?0:v>md*1.8?v/2:v<md*.55?v*2:v);
+  return f.map((v,i)=>{if(!v)return 0;const w=f.slice(Math.max(0,i-2),i+3).filter(Boolean);return median(w)})}
+function dtw(U,E){const n=U.length,m=E.length,D=new Float32Array((n+1)*(m+1)).fill(Infinity),ix=(i,j)=>i*(m+1)+j;D[0]=0;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){const c=Math.abs(U[i-1]-E[j-1]);D[ix(i,j)]=c+Math.min(D[ix(i-1,j)],D[ix(i,j-1)],D[ix(i-1,j-1)])}
+  const path=[];let i=n,j=m;while(i>0&&j>0){path.push([i-1,j-1]);const a=D[ix(i-1,j-1)],b=D[ix(i-1,j)],c=D[ix(i,j-1)];if(a<=b&&a<=c){i--;j--}else if(b<c)i--;else j--}
+  path.reverse();return{d:D[ix(n,m)]/path.length,path}}
+function toneScore(f0,r){const syl=sylls(r);const vi=f0.map((v,i)=>v?i:-1).filter(i=>i>=0);if(vi.length<10||!syl.length||syl.length>14)return null;
+  const span=vi.length*.01,md=median(vi.map(i=>f0[i]));const U0=vi.map(i=>12*Math.log2(f0[i]/md));
+  const U=resamp(U0,Math.min(160,Math.max(30,U0.length)));
+  let E=[],own=[];syl.forEach((s,k)=>{resamp(TPL[s.t],8).forEach(v=>{E.push(v);own.push(k)})});const em=median(E);E=E.map(v=>v-em);
+  const{d,path}=dtw(U,E);const per=syl.map(()=>[]);path.forEach(([ui,ej])=>per[own[ej]].push(U[ui]));
+  const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+  const res=syl.map((s,k)=>{const seg=resamp(per[k],5),ms=mean(seg);let best='M',bd=1e9;for(const t in TPL){const T=TPL[t],mt=mean(T);let dd=seg.reduce((a,v,q)=>a+Math.abs((v-ms)-(T[q]-mt)),0)/5;if(syl.length>1)dd+=.4*Math.abs(ms-(mt-em));if(dd<bd){bd=dd;best=t}}return{...s,got:best,ok:best===s.t}});
+  const dS=Math.max(0,Math.min(100,100-(d-.8)*25)),hit=res.filter(x=>x.ok).length/res.length;
+  const ps=span/syl.length,rhythm=Math.round(ps<.1?100*Math.pow(ps/.1,2):ps>.5?100*Math.max(0,1-(ps-.5)/.6):100);
+  return{tone:Math.round(.5*dS+.5*hit*100),rhythm,res,U,E}}
+/* ---------- 识别相似度 ---------- */
+const normT=s=>String(s||'').replace(/555/g,'ห้าห้าห้า').replace(/[\s.,!?？！'"ๆ\-…]/g,'');
+const strip=s=>s.replace(/ครับ|ค่ะ|คะ|นะ/g,'');
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const sim=(a,b)=>{const m=Math.max(a.length,b.length);return m?1-lev(a,b)/m:0};
+function asrScore(target,alts){const T=normT(target);let best=0,bt='';alts.forEach(a=>{const A=normT(a),s=Math.max(sim(T,A),sim(strip(T),strip(A)));if(s>best){best=s;bt=a}});return{score:Math.round(best*100),text:bt||alts[0]||''}}
+function words(t){try{return[...new Intl.Segmenter('th',{granularity:'word'}).segment(t)].filter(s=>s.isWordLike).map(s=>s.segment)}catch(e){return t.split(/\s+/)}}
+
+/* ---------- 跟读录音与识别 ---------- */
+let sCur=null,myURL='',busy=null,stage=0,partial={};
+function curItem(){return practiceItems().find(x=>x.id===sCur)}
+function renderSpeak(){const a=practiceItems();if(!a.length)return;if(!sCur||!a.find(x=>x.id===sCur))sCur=a[0].id;
+  let g='',h='';a.forEach(x=>{if(x.g!==g){h+=(g?'</optgroup>':'')+`<optgroup label="${esc(x.g)}">`;g=x.g}h+=`<option value="${esc(x.id)}" ${x.id===sCur?'selected':''}>${esc(x.z)}${S.best[x.id]!=null?' · '+S.best[x.id]+'分':''}</option>`});
+  $('#sPick').innerHTML=h+'</optgroup>';const x=curItem();$('#sT').textContent=x.t;$('#sR').textContent=x.r||'';$('#sZ').textContent=x.z;$('#sMine').disabled=!myURL}
+function effMode(){let m=S.mode;const canASR=!!SR&&navigator.onLine;if(m==='auto')m=S.conc===false?'two':'both';if(!canASR&&m!=='tone'){return'tone'}if(m==='asr'&&!SR)return'tone';return m}
+function runASR(){return new Promise(res=>{const r=new SR();r.lang='th-TH';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;const alts=[];let err='';
+  r.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const R=e.results[i];if(R.isFinal){for(let k=0;k<R.length;k++)alts.push(R[k].transcript)}else live+=R[0].transcript}$('#sLive').textContent=live||alts[0]||'……'};
+  r.onerror=e=>{err=e.error};r.onend=()=>res({alts,err});busy.asr=r;try{r.start()}catch(e){res({alts,err:'start'})}})}
+async function runRec(){const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  return new Promise(res=>{const rec=new MediaRecorder(st),ch=[];rec.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+    rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());res(new Blob(ch,{type:rec.mimeType||'audio/webm'}))};busy.rec=rec;rec.start();busy.timer=setTimeout(()=>stopAll(),12000)})}
+function stopAll(){if(!busy)return;try{busy.asr&&busy.asr.stop()}catch(e){}try{busy.rec&&busy.rec.state==='recording'&&busy.rec.stop()}catch(e){}clearTimeout(busy.timer)}
+async function micTap(){const b=$('#sMic');if(busy){stopAll();return}
+  const x=curItem(),m=effMode();speechSynthesis&&speechSynthesis.cancel();
+  const doASR=(m==='both'||m==='asr'||(m==='two'&&stage===0)),doRec=(m==='both'||m==='tone'||(m==='two'&&stage===1));
+  busy={};b.classList.add('on');b.textContent='说完点我';$('#sLive').textContent='在听……';
+  let asr=null,blob=null,recErr='';
+  const pA=doASR?runASR().then(r=>{asr=r;if(busy&&busy.rec)setTimeout(stopAll,500)}):Promise.resolve();
+  const pR=doRec?runRec().then(bl=>blob=bl).catch(e=>{recErr=e.name||'err'}):Promise.resolve();
+  await Promise.all([pA,pR]);busy=null;b.classList.remove('on');b.textContent='开始说';
+  if(asr)partial.asr=asr;if(blob){if(myURL)URL.revokeObjectURL(myURL);myURL=URL.createObjectURL(blob);$('#sMine').disabled=false}
+  if(recErr==='NotAllowedError'||(asr&&asr.err==='not-allowed')){$('#sLive').textContent='没有麦克风权限：点地址栏左侧的锁 → 权限 → 允许麦克风';return}
+  if(asr&&asr.err==='network'){$('#sLive').textContent='语音识别需要联网，已改为只测声调';}
+  let f0=null;if(blob){try{f0=track(await toMono16k(blob))}catch(e){}}
+  // 自动模式：识别和录音冲突时，改成分两遍
+  if(m==='both'&&S.mode==='auto'){const voiced=f0?f0.filter(Boolean).length:0;if((asr&&asr.err==='audio-capture')||(asr&&asr.alts.length&&voiced<5)){S.conc=false;save();toast('这台手机不能同时识别和录音，已改成分两遍')}else if(asr&&asr.alts.length&&voiced>=5&&S.conc!==true){S.conc=true;save()}}
+  if(f0)partial.f0=f0;
+  if(m==='two'&&stage===0){stage=1;$('#sLive').textContent=(asr&&asr.alts[0]?'听到：'+asr.alts[0]+'。':'')+'再说一遍，这次测声调';b.textContent='第二遍';return}
+  stage=0;showResult(x,partial);partial={}}
+function showResult(x,P){const parts=[];let asrR=null,tR=null;
+  if(P.asr&&!P.asr.err||P.asr&&P.asr.alts.length){asrR=asrScore(x.t,P.asr.alts);parts.push(['发音准确',asrR.score,.5])}
+  if(P.f0&&x.r){tR=toneScore(P.f0,x.r);if(tR){parts.push(['声调',tR.tone,.35]);parts.push(['节奏',tR.rhythm,.15])}}
+  const box=$('#sRes');box.hidden=false;
+  if(!parts.length){box.innerHTML=`<p>没听清楚，靠近手机再说一次。${!x.r?'（这条没有拼读，无法测声调）':''}</p>`;return}
+  const tw=parts.reduce((a,p)=>a+p[2],0),total=Math.round(parts.reduce((a,p)=>a+p[1]*p[2],0)/tw);
+  const prev=S.best[x.id];if(prev==null||total>prev)S.best[x.id]=total;logDay();save();
+  const col=total>=85?'var(--ok)':total>=60?'var(--gold)':'var(--bad)',word=total>=85?'很棒':total>=70?'不错':total>=50?'再练练':'多听几遍';
+  const C2=2*Math.PI*52;
+  let heard='';if(asrR){const H=normT(asrR.text);heard=`<p style="margin:8px 0 0">我听到：<span class="th" style="font-size:19px">${esc(asrR.text||'（没识别出来）')}</span></p><p class="th" style="font-size:20px;margin:4px 0">${words(x.t).map(w=>`<span class="${H.includes(normT(w))?'w-ok':'w-bad'}">${esc(w)}</span>`).join(' ')}</p><p class="small mute" style="margin:0">绿色＝识别到了，红色波浪线＝没识别到，重点练这些</p>`}
+  let tones='';if(tR){tones=`<div class="syl">${tR.res.map(s=>`<span class="${s.ok?'ok':'no'}">${esc(s.s)} ${s.ok?TN[s.t]+' ✓':'应为'+TN[s.t]+'，像'+TN[s.got]}</span>`).join('')}</div><div class="pc">${curve(tR.U,tR.E)}</div><p class="small mute" style="margin:0">灰色虚线＝应有的声调走向，粉色＝你的音高</p>`}
+  box.innerHTML=`<div class="res"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C2*total/100} ${C2}"/></svg><b>${total}<span>${word}</span></b></div>
+  <div>${parts.map(p=>`<div class="bar"><span>${p[0]}</span><span class="m"><i style="width:${p[1]}%;background:${p[1]>=85?'var(--ok)':p[1]>=60?'var(--gold)':'var(--bad)'}"></i></span><em>${p[1]}</em></div>`).join('')}${prev!=null?`<div class="small mute">之前最高 ${prev} 分</div>`:''}</div></div>${heard}${tones}
+  <div class="row" style="margin-top:10px"><button class="sm" id="rMine">听我的</button><button class="sm ink" id="rStd">听标准</button><button class="sm pri" id="rAgain">再来一次</button></div>`;
+  $('#sLive').textContent='';box.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function curve(U,E){const W=320,H=140,all=[...U,...E],lo=Math.min(...all)-1,hi=Math.max(...all)+1,y=v=>H-8-(v-lo)/(hi-lo)*(H-16),pts=(a)=>a.map((v,i)=>`${(i/(a.length-1)*(W-10)+5).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${pts(E)}" fill="none" stroke="var(--mute)" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${pts(U)}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/></svg>`}
+function playMine(){if(myURL)new Audio(myURL).play().catch(()=>toast('无法播放录音'))}
+function moveSpeak(d){const a=practiceItems(),i=a.findIndex(x=>x.id===sCur);sCur=a[(i+d+a.length)%a.length].id;resetSpeak();renderSpeak()}
+function resetSpeak(){if(myURL)URL.revokeObjectURL(myURL);myURL='';stage=0;partial={};$('#sRes').hidden=true;$('#sMic').textContent='开始说';$('#sLive').textContent='先听标准音，再点按钮跟着说，说完再点一下'}
+
+/* ---------- 我的 ---------- */
+let mt='words';
+function renderMe(){['words','set','upd','bak'].forEach(k=>$('#m-'+k).hidden=k!==mt);document.querySelectorAll('#mTabs button').forEach(b=>b.classList.toggle('on',b.dataset.mt===mt));
+  if(mt==='words')renderMine();if(mt==='set')renderSet();if(mt==='upd')$('#uInfo').textContent=`当前内容：第 ${C.version} 版（${C.updated}），${allPacks().length} 个单元、${allPacks().reduce((a,p)=>a+p.items.length,0)} 条。`}
+function renderMine(){const q=$('#mSearch').value.trim().toLowerCase(),l=S.mine.filter(m=>!q||JSON.stringify(m).toLowerCase().includes(q)).slice().reverse();$('#mCount').textContent=S.mine.length;
+  $('#mList').innerHTML=l.length?l.map(m=>`<div class="it"><span class="th" style="font-size:22px">${esc(m.t)}</span> <span style="color:var(--acc)">${esc(m.r)}</span><div>${esc(m.z)}${m.c?` <span class="small mute">· ${esc(m.c)}</span>`:''}</div>${m.n?`<div class="small mute">${esc(m.n)}</div>`:''}
+  <div class="acts"><button class="sm ink" data-say="${esc(m.t)}">播放</button><button class="sm pri" data-practice="m:${esc(m.id)}">跟读打分</button><button class="sm" data-del="${esc(m.id)}">删除</button></div></div>`).join(''):'<p class="mute">还没有收集。看到招牌、菜单、同事说的新词就加进来，会自动进入闪卡。</p>'}
+function addMine(t,r,z,c,n){t=(t||'').trim();z=(z||'').trim();if(!t||!z||S.mine.some(m=>m.t===t))return false;S.mine.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,r:(r||'').trim(),z,c:(c||'').trim(),n:(n||'').trim()});return true}
+function renderSet(){const s=$('#bVoice');if(!s)return;
+  s.innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.voiceURI)}" ${v.voiceURI===S.voice?'selected':''}>${esc(v.name)}</option>`).join(''):'<option>系统默认（未列出泰语语音）</option>';
+  $('#bRate').value=S.rate;$('#bRateV').textContent=S.rate+'x';$('#bMode').value=S.mode;$('#bGender').value=S.g;$('#bNew').value=S.newPer;
+  const ok=(b,t)=>`<li>${b?'✅':'⚠️'} ${t}</li>`;
+  $('#diag').innerHTML=ok(hasTTS,'朗读功能'+(hasTTS?'可用':'不可用'))+ok(voices.length>0,voices.length?'找到泰语语音 '+voices.length+' 个':'没列出泰语语音（点「测试发音」试试，没声音就按下方说明安装）')
+   +ok(!!SR,SR?'语音识别可用（打分需要联网）':'这个浏览器没有语音识别，只能测声调；请用 Chrome')+ok(!!navigator.mediaDevices,'麦克风接口'+(navigator.mediaDevices?'可用':'不可用（需要 https 网址打开）'))
+   +ok(navigator.onLine,navigator.onLine?'已联网':'离线中：可学习、复习、测声调')+(S.conc===false?'<li>ℹ️ 这台手机识别和录音不能同时进行，已用分两遍模式</li>':'')}
+
+/* ---------- 内容加载与更新 ---------- */
+async function fetchContent(manual){try{const r=await fetch('content.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const n=await r.json();
+    const old=C;if(!old||n.version>old.version||manual){const before=old?old.packs.reduce((a,p)=>a+p.items.length,0):0,after=n.packs.reduce((a,p)=>a+p.items.length,0);
+      C=n;try{localStorage.setItem(CKEY,JSON.stringify(n))}catch(e){}
+      if(old&&n.version>old.version){const msg=`内容已更新到第 ${n.version} 版：${n.notes||''}（新增 ${Math.max(0,after-before)} 条）`;$('#updBox').hidden=false;$('#updBox').textContent=msg;manual&&($('#uMsg').textContent=msg)}
+      else if(manual)$('#uMsg').textContent='已经是最新内容（第 '+n.version+' 版）';
+      if(!old)route();else if(n.version>old.version)route()}
+  }catch(e){if(manual)$('#uMsg').textContent='连不上网络，稍后再试';if(!C)$('#v-home').insertAdjacentHTML('afterbegin','<div class="card">第一次打开需要联网下载内容。</div>')}}
+
+/* ---------- 事件 ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.say!==undefined)speak(d.say);else if(d.slow!==undefined)speak(d.slow,.55);else if(d.go)location.hash=d.go;
+  else if(d.bt){['cons','vow','tone'].forEach(k=>$('#b-'+k).hidden=k!==d.bt);document.querySelectorAll('#bTabs button').forEach(x=>x.classList.toggle('on',x===b))}
+  else if(d.lf){lf=d.lf;renderBasics()}
+  else if(d.l){lSel=C.basics.cons.find(c=>c[0]===d.l);renderLD();speak(consSay(lSel));$('#lDetail').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(d.learn){S.srs['c:'+d.learn]=S.srs['c:'+d.learn]||{b:0,d:Date.now()};save();renderLD();toast('已加入闪卡')}
+  else if(d.pc){pc=+d.pc;$('#pSearch').value='';renderLearn();scrollTo(0,0)}
+  else if(d.practice){sCur=d.practice;resetSpeak();if(location.hash==='#speak')renderSpeak();else location.hash='speak'}
+  else if(d.g)grade(+d.g);else if(b.id==='rShow'){$('#rCard').classList.add('show');if($('#rDir').value==='z2t')speak(Q[qi].say);$('#rAct').innerHTML='<div class="grade"><button data-g="0">不会</button><button data-g="1">模糊</button><button class="pri" data-g="2">记住了</button></div>'}
+  else if(d.del){S.mine=S.mine.filter(m=>m.id!==d.del);delete S.srs['m:'+d.del];save();renderMine()}
+  else if(d.mt){mt=d.mt;renderMe()}
+  else if(b.id==='rMine')playMine();else if(b.id==='rStd')speak(curItem().t);else if(b.id==='rAgain'){$('#sRes').hidden=true;micTap()}
+});
+$('#rDeck').onchange=buildQueue;$('#rDir').onchange=renderCard;$('#pSearch').oninput=renderLearn;
+$('#sPick').onchange=e=>{sCur=e.target.value;resetSpeak();renderSpeak()};
+$('#sPlay').onclick=()=>speak(curItem().t);$('#sSlow').onclick=()=>speak(curItem().t,.55);$('#sMine').onclick=playMine;
+$('#sMic').onclick=micTap;$('#sNext').onclick=()=>moveSpeak(1);$('#sPrev').onclick=()=>moveSpeak(-1);
+$('#mForm').onsubmit=e=>{e.preventDefault();if(addMine($('#mT').value,$('#mR').value,$('#mZ').value,$('#mC').value,$('#mN').value)){save();['#mT','#mR','#mZ','#mN'].forEach(s=>$(s).value='');renderMine();toast('已加入词库')}else toast('请填泰语和中文，且不要重复')};
+$('#mTry').onclick=()=>{const t=$('#mT').value.trim();if(t)speak(t)};
+$('#mBulkGo').onclick=()=>{let n=0;$('#mBulk').value.split('\n').forEach(l=>{const p=l.split(/\s*[|\t]\s*/);if(p.length>=2&&addMine(p[0],p.length>=3?p[1]:'',p.length>=3?p[2]:p[1],p[3]||''))n++});if(n){save();$('#mBulk').value='';renderMine()}toast(n?'导入了 '+n+' 个':'没有可导入的新词')};
+$('#mSearch').oninput=renderMine;
+$('#tTest').onclick=()=>speak('สวัสดีครับ ยินดีต้อนรับ');
+$('#bVoice').onchange=e=>{S.voice=e.target.value;save();speak('สวัสดีครับ')};
+$('#bRate').oninput=e=>{S.rate=+e.target.value;$('#bRateV').textContent=S.rate+'x'};$('#bRate').onchange=()=>{save();speak('ขอบคุณครับ')};
+$('#bMode').onchange=e=>{S.mode=e.target.value;if(S.mode==='auto')S.conc=null;stage=0;save();renderSet()};
+$('#bGender').onchange=e=>{S.g=e.target.value;save();toast(S.g==='f'?'已切换为 ค่ะ / ฉัน':'已切换为 ครับ / ผม')};
+$('#bNew').onchange=e=>{S.newPer=Math.max(0,Math.min(50,+e.target.value||0));save()};
+$('#uBtn').onclick=()=>{$('#uMsg').textContent='检查中……';fetchContent(true)};
+$('#bExport').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='泰语学习备份-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();$('#bMsg').textContent='已导出到下载文件夹'};
+$('#bCopy').onclick=()=>navigator.clipboard.writeText(JSON.stringify(S)).then(()=>$('#bMsg').textContent='已复制，可粘贴到备忘录保存',()=>{$('#bPaste').value=JSON.stringify(S);$('#bMsg').textContent='无法自动复制，已放进下方文本框'});
+function restore(t){try{const o=JSON.parse(t);if(!o||!o.srs)throw 0;S=Object.assign(def(),o);save();$('#bMsg').textContent='已恢复：'+Object.keys(S.srs).length+' 张卡片，'+S.mine.length+' 个生词'}catch(e){$('#bMsg').textContent='这不是有效的备份内容'}}
+$('#bImport').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(restore)};$('#bPasteGo').onclick=()=>restore($('#bPaste').value);
+$('#bReset').onclick=function(){if(this.dataset.c){S.srs={};S.log={};S.best={};S.nt={d:'',n:0};save();delete this.dataset.c;this.textContent='清空学习进度';$('#bMsg').textContent='进度已清空（词库保留）'}else{this.dataset.c=1;this.textContent='再点一次确认清空'}};
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#iBtn').hidden=false});
+$('#iBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#iBtn').hidden=true};
+const net=()=>$('#net').textContent=navigator.onLine?'':'离线';addEventListener('online',net);addEventListener('offline',net);net();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+route();fetchContent(false);
+}
+</script>
+</body>
+</html>
