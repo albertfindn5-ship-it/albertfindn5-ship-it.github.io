@@ -322,9 +322,9 @@ function speakTTS(text,rate,onend){if(player){player.pause();player=null}
 /* ---------- 内容 ---------- */
 function allPacks(){return C?C.packs:[]}
 function practiceItems(){const a=[];
-  allPacks().forEach(p=>p.items.forEach((x,i)=>{const base=p.kind==='pattern'?x.ex:x;
+  allPacks().forEach(p=>{if(p.id==='swear')return;p.items.forEach((x,i)=>{const base=p.kind==='pattern'?x.ex:x;
     if(base&&!/\.\.\./.test(base.th)){const[t,r]=pol(base.th,base.r,base.zh,x.who);a.push({id:p.id+':'+i,t,r,z:base.zh,g:p.title})}
-    if(p.kind==='slang'&&x.ex){const[t,r]=pol(x.ex.th,x.ex.r,x.ex.zh);a.push({id:p.id+':'+i+'e',t,r,z:x.ex.zh,g:p.title+'·例句'})}}));
+    if(p.kind==='slang'&&x.ex){const[t,r]=pol(x.ex.th,x.ex.r,x.ex.zh);a.push({id:p.id+':'+i+'e',t,r,z:x.ex.zh,g:p.title+'·例句'})}})});
   S.mine.forEach(m=>a.push({id:'m:'+m.id,t:m.t,r:m.r,z:m.z,g:'我的词库'}));return a}
 
 /* ---------- 路由 ---------- */
@@ -401,7 +401,7 @@ function renderLearn(){const P=allPacks();if(pc>=P.length)pc=0;
   const q=$('#pSearch').value.trim().toLowerCase();
   const list=q?P.flatMap((p,pi)=>p.items.map((x,i)=>[p,x,i])).filter(([,x])=>JSON.stringify(x).toLowerCase().includes(q)):P[pc].items.map((x,i)=>[P[pc],x,i]);
   $('#pList').innerHTML=list.length?list.map(([p,x,i])=>{const[t,r]=pol(x.th,x.r,x.zh,x.who),hasEx=!!x.ex;const ex=hasEx?pol(x.ex.th,x.ex.r,x.ex.zh,x.who):null;
-    const pid=p.kind==='pattern'?p.id+':'+i:p.id+':'+i,canP=p.kind==='pattern'||!/\.\.\./.test(x.th),b=S.best[pid];
+    const pid=p.kind==='pattern'?p.id+':'+i:p.id+':'+i,canP=p.id!=='swear'&&(p.kind==='pattern'||!/\.\.\./.test(x.th)),b=S.best[pid];
     return `<div class="it"><div class="t th">${x.who?`<span class="who">${esc(x.who)}</span>`:''}${esc(t)}${isHuman(t)?'<span class="best" style="color:var(--ok)">真人</span>':''}</div><div class="r">${esc(r)}</div><div>${esc(x.zh)}${b!=null?`<span class="best">最高 ${b} 分</span>`:''}</div>${x.note?`<div class="small mute">${esc(x.note)}</div>`:''}
     ${hasEx?`<div class="ex"><span class="th" style="font-size:19px">${esc(ex[0])}</span><br><span style="color:var(--acc)">${esc(ex[1])}</span><br>${esc(x.ex.zh)}</div>`:''}
     <div class="acts"><button class="sm ink" data-say="${esc(t)}">播放</button><button class="sm" data-slow="${esc(t)}">慢速</button>${hasEx?`<button class="sm" data-say="${esc(ex[0])}">听例句</button>`:''}${canP?`<button class="sm pri" data-practice="${esc(pid)}">跟读打分</button>`:''}</div></div>`}).join(''):'<p class="mute">没有找到。可以把它加进「我的词库」。</p>'}
